@@ -58,6 +58,29 @@ select.pill option{color:#111D34}
 .flame{width:12px;height:20px;margin:0 auto;background:radial-gradient(ellipse at 50% 75%,#FFF3C4,#F5B942 55%,#E07B24);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;animation:flick 1.6s ease-in-out infinite alternate;transform-origin:50% 100%;box-shadow:0 0 22px 6px rgba(245,185,66,.45)}
 @keyframes flick{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.08,1.14) rotate(2.5deg)}}
 .candle-body{width:14px;height:34px;background:linear-gradient(90deg,#EFE6CF,#FFFDF4,#E4D8BA);border-radius:3px;margin:2px auto 0}
+
+/* day / night sky */
+.hero{transition:background 1.2s ease,color 1.2s ease}
+.sky-body{position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);left:8px;z-index:2;text-align:center;width:66px;pointer-events:none}
+.sky-body svg{width:46px;height:46px;display:block;margin:0 auto;filter:drop-shadow(0 0 14px rgba(231,211,162,.55))}
+.sky-lbl{font-size:.68rem;font-weight:700;color:#E7D3A2;margin-top:2px;line-height:1.25;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.sun-rays{transform-origin:50px 50px;animation:sunspin 60s linear infinite}
+@keyframes sunspin{to{transform:rotate(360deg)}}
+.hero.day{background:linear-gradient(180deg,#5E9BD8,#9CC8EE 55%,#F2DFB4);color:#16294D}
+.hero.day .stars{opacity:0}
+.hero.day .greg{color:#33507E}
+.hero.day .pill{background:rgba(255,255,255,.45);border-color:rgba(22,41,77,.25);color:#16294D}
+.hero.day .icon-btn{background:rgba(255,255,255,.45);border-color:rgba(22,41,77,.25);color:#16294D}
+.hero.day .arch{border-color:rgba(22,41,77,.30);background:radial-gradient(ellipse at 50% 0%,rgba(255,244,200,.75),transparent 65%)}
+.hero.day .arch .lbl{color:#8A6414}
+.hero.day .arch .count{color:#33507E}
+.hero.day .arch .count b{color:#8A6414}
+.hero.day .skyline path{fill:#33507E}
+.hero.day .sky-lbl{color:#7A5808;text-shadow:none}
+.hero.dawn{background:linear-gradient(180deg,#2A3E66,#7E6A8E 55%,#E8A56B);color:#FFF6E2}
+.hero.dusk{background:linear-gradient(180deg,#1B2C4D,#6E4E6E 55%,#D97E4A);color:#FFF1DC}
+.hero.dawn .stars,.hero.dusk .stars{opacity:.35}
+.stars{transition:opacity 1.2s ease}
 .skyline{display:block;width:calc(100% + 44px);margin:6px -22px 0;position:relative;z-index:1}
 /* CARDS */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:16px}
@@ -174,8 +197,9 @@ ul.clean{margin:8px 0;padding-inline-start:20px;line-height:1.8}
 
 <!-- ===== בית ===== -->
 <section class="screen active" id="scr-home">
-  <div class="hero">
+  <div class="hero" id="hero">
     <div class="stars" id="stars"></div>
+    <div class="sky-body" id="skyBody" aria-hidden="true"></div>
     <div class="hero-top">
       <select class="pill" id="citySel" aria-label="בחירת עיר"></select>
       <button class="icon-btn" id="shareBtn" aria-label="שיתוף זמני היום">↗</button>
@@ -708,7 +732,71 @@ function zrow(z,now){
   var isNext=false;
   return "<div class='zrow"+(now&&Math.abs(z.time-now)<36e5?" now":"")+"'><div class='zn'><span class='ic'>"+z.icon+"</span><div>"+z.name+"<div class='small muted' style='font-weight:400'>"+z.desc+"</div></div></div><div class='zt'>"+fmt(z.time)+"</div></div>";
 }
+
+/* ---------- day/night sky: real sun & moon phase ---------- */
+function moonPhase(date){
+  var synodic=29.530588853;
+  var epoch=Date.UTC(2000,0,6,18,14); /* known new moon */
+  var age=((date.getTime()-epoch)/864e5)%synodic; if(age<0)age+=synodic;
+  var p=age/synodic;
+  var illum=(1-Math.cos(2*Math.PI*p))/2;
+  return {age:age,p:p,illum:illum,waxing:p<0.5};
+}
+function moonName(m){
+  if(m.illum>0.97)return "ירח מלא";
+  if(m.illum<0.03)return "מולד הירח";
+  if(m.illum>0.42&&m.illum<0.58)return m.waxing?"חצי · מתמלא":"חצי · מתמעט";
+  if(m.illum<0.42)return m.waxing?"סהר מתמלא":"סהר מתמעט";
+  return m.waxing?"כמעט מלא · מתמלא":"כמעט מלא · מתמעט";
+}
+function moonSVG(m){
+  var r=46,c=50;
+  var rx=Math.max(0.5,r*Math.abs(Math.cos(2*Math.PI*m.p)));
+  var outer=m.waxing?1:0;
+  var term=(m.illum<0.5)?(m.waxing?0:1):(m.waxing?1:0);
+  var d="M "+c+" "+(c-r)+" A "+r+" "+r+" 0 0 "+outer+" "+c+" "+(c+r)+
+        " A "+rx.toFixed(2)+" "+r+" 0 0 "+term+" "+c+" "+(c-r)+" Z";
+  return "<svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='rgba(20,32,56,.55)' stroke='rgba(231,211,162,.35)'/>"+
+    "<path d='"+d+"' fill='#F3E9C8'/>"+
+    "<circle cx='38' cy='38' r='6' fill='rgba(190,175,135,.35)'/><circle cx='60' cy='62' r='8' fill='rgba(190,175,135,.28)'/><circle cx='58' cy='34' r='4' fill='rgba(190,175,135,.3)'/></svg>";
+}
+function sunSVG(){
+  var rays="";
+  for(var i=0;i<12;i++){var a=i*30*Math.PI/180;
+    rays+="<line x1='"+(50+34*Math.cos(a)).toFixed(1)+"' y1='"+(50+34*Math.sin(a)).toFixed(1)+
+          "' x2='"+(50+44*Math.cos(a)).toFixed(1)+"' y2='"+(50+44*Math.sin(a)).toFixed(1)+
+          "' stroke='#F5B942' stroke-width='4' stroke-linecap='round'/>";}
+  return "<svg viewBox='0 0 100 100'><g class='sun-rays'>"+rays+"</g>"+
+    "<circle cx='50' cy='50' r='27' fill='#FFD95E' stroke='#F5B942' stroke-width='3'/>"+
+    "<circle cx='50' cy='50' r='20' fill='#FFE89A'/></svg>";
+}
+function renderSky(){
+  var hero=$("hero"),body=$("skyBody"); if(!hero||!body)return;
+  var now=new Date(),z=zmanimFor(now);
+  var sunrise=zById(z,"sunrise").time,sunset=zById(z,"sunset").time;
+  var alot=zById(z,"alot").time,tzeit=zById(z,"tzeit").time;
+  var forcedDark=document.body.classList.contains("dark");
+  var mode;
+  if(forcedDark)mode="night";
+  else if(now>=sunrise&&now<sunset)mode=(now-sunrise<45*6e4)?"dawn":(sunset-now<45*6e4)?"dusk":"day";
+  else if(now>=alot&&now<sunrise)mode="dawn";
+  else if(now>=sunset&&now<tzeit)mode="dusk";
+  else mode="night";
+  hero.classList.remove("day","dawn","dusk");
+  if(mode!=="night")hero.classList.add(mode);
+  var m=moonPhase(now);
+  if(mode==="day"){
+    body.innerHTML=sunSVG()+"<div class='sky-lbl'>☀️ שקיעה "+fmt(sunset)+"</div>";
+  }else if(mode==="dawn"){
+    body.innerHTML=sunSVG()+"<div class='sky-lbl'>🌅 זריחה "+fmt(sunrise)+"</div>";
+  }else if(mode==="dusk"){
+    body.innerHTML=sunSVG()+"<div class='sky-lbl'>🌇 שקיעה "+fmt(sunset)+"</div>";
+  }else{
+    body.innerHTML=moonSVG(m)+"<div class='sky-lbl'>🌙 "+(m.illum>0.97?"ירח מלא":m.illum<0.03?"מולד":(m.waxing?"מתמלא":"מתמעט"))+" · "+Math.round(m.illum*100)+"%</div>";
+  }
+}
 function renderHome(){
+  renderSky();
   var now=new Date(),z=zmanimFor(now),sh=upcomingShabbat(now),par=parashaFor(sh.sat);
   $("hebDate").textContent=hebDate(now);
   $("gregDate").textContent=gregDate(now)+" · "+CITIES[state.city].name;
@@ -907,7 +995,7 @@ $("nusachSel").onchange=function(){state.nusach=this.value;renderPrayers();toast
 function setMethod(m){state.method=m;renderAll()}
 $("methodSel").onchange=function(){setMethod(this.value)};
 document.querySelectorAll("#methodChips .chip").forEach(function(c){c.onclick=function(){setMethod(c.dataset.method)}});
-$("darkSwitch").onclick=function(){document.body.classList.toggle("dark");this.classList.toggle("on",document.body.classList.contains("dark"))};
+$("darkSwitch").onclick=function(){document.body.classList.toggle("dark");this.classList.toggle("on",document.body.classList.contains("dark"));renderSky()};
 function syncFontLbl(){$("fontLbl").textContent=state.font<1.2?"קטן":state.font>1.5?"גדול":"רגיל"}
 $("fontPlus").onclick=function(){state.font=Math.min(1.9,state.font+0.12);syncFontLbl();toast("גודל הטקסט הוגדל")};
 $("fontMinus").onclick=function(){state.font=Math.max(1,state.font-0.12);syncFontLbl();toast("גודל הטקסט הוקטן")};
@@ -1006,7 +1094,7 @@ setInterval(function(){
   $("nextName").textContent=np.name;$("nextTime").textContent=fmt(np.time);$("nextCount").textContent=dur(np.time-now);
   var sh=upcomingShabbat(now);
   if($("scr-shabbat").classList.contains("active"))renderShabbat();
-  if(now.getSeconds()===0)renderHome();
+  if(now.getSeconds()===0){renderHome();renderSky();}
 },1000);
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
