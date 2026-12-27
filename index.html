@@ -193,6 +193,7 @@ ul.clean{margin:8px 0;padding-inline-start:20px;line-height:1.8}
 <meta name="apple-mobile-web-app-title" content="זמן יהודי">
 </head>
 <body>
+<script>try{var _s=JSON.parse(localStorage.getItem("zman-yehudi-settings")||"{}");if(_s.dark)document.body.classList.add("dark")}catch(e){}</script>
 <div id="app">
 <main>
 
@@ -446,7 +447,20 @@ var CITIES={
  kiryatgat:{name:"קריית גת",lat:31.610,lon:34.764,candle:18},
  ramla:{name:"רמלה",lat:31.929,lon:34.862,candle:18}
 };
-var state={city:"dimona",method:"gra",nusach:"ספרד",font:1.28,favs:{},bookmark:{},rem:{candle:true,shema:true,holiday:false,tefillin:true},calOffset:0};
+var state={city:"dimona",method:"gra",nusach:"ספרד",font:1.28,dark:false,favs:{},bookmark:{},rem:{candle:true,shema:true,holiday:false,tefillin:true},calOffset:0};
+var SETTINGS_KEY="zman-yehudi-settings";
+function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({city:state.city,method:state.method,nusach:state.nusach,font:state.font,dark:!!state.dark,favs:state.favs,bookmark:state.bookmark,rem:state.rem}))}catch(e){}}
+(function loadSettings(){try{var s=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"null");if(!s)return;
+  if(s.city&&CITIES[s.city])state.city=s.city;
+  if(s.method==="gra"||s.method==="mga")state.method=s.method;
+  if(typeof s.nusach==="string"&&s.nusach)state.nusach=s.nusach;
+  if(typeof s.font==="number"&&isFinite(s.font))state.font=Math.min(1.9,Math.max(1,s.font));
+  state.dark=!!s.dark;
+  if(s.favs&&typeof s.favs==="object")state.favs=s.favs;
+  if(s.bookmark&&typeof s.bookmark==="object")state.bookmark=s.bookmark;
+  if(s.rem&&typeof s.rem==="object")Object.keys(state.rem).forEach(function(k){if(typeof s.rem[k]==="boolean")state.rem[k]=s.rem[k]});
+}catch(e){}})();
+if(state.dark)document.body.classList.add("dark");
 var DAYS=["יום ראשון","יום שני","יום שלישי","יום רביעי","יום חמישי","יום שישי","שבת"];
 
 /* ---------- solar calculations (NOAA) ---------- */
@@ -904,11 +918,11 @@ function openPrayer(id){
    "<button class='btn ghost' id='rCopy'>העתקת הטקסט</button></div>";
   $("readerOverlay").classList.add("open");bindClose($("readerSheet"));
   $("readerSheet").scrollTop=0;
-  $("rPlus").onclick=function(){state.font=Math.min(1.9,state.font+0.12);$("rText").style.fontSize=state.font+"rem";syncFontLbl()};
-  $("rMinus").onclick=function(){state.font=Math.max(1,state.font-0.12);$("rText").style.fontSize=state.font+"rem";syncFontLbl()};
+  $("rPlus").onclick=function(){state.font=Math.min(1.9,state.font+0.12);$("rText").style.fontSize=state.font+"rem";syncFontLbl();saveSettings()};
+  $("rMinus").onclick=function(){state.font=Math.max(1,state.font-0.12);$("rText").style.fontSize=state.font+"rem";syncFontLbl();saveSettings()};
   $("rFav").onclick=function(){state.favs[p.id]=!state.favs[p.id];this.classList.toggle("on",!!state.favs[p.id]);
-    toast(state.favs[p.id]?"נוסף למועדפים ★":"הוסר מהמועדפים");renderPrayers();};
-  $("rBookmark").onclick=function(){state.bookmark[p.id]=true;toast("המקום סומן 📌 נמשיך מכאן בפעם הבאה");openPrayer(id);};
+    saveSettings();toast(state.favs[p.id]?"נוסף למועדפים ★":"הוסר מהמועדפים");renderPrayers();};
+  $("rBookmark").onclick=function(){state.bookmark[p.id]=true;saveSettings();toast("המקום סומן 📌 נמשיך מכאן בפעם הבאה");openPrayer(id);};
   $("rCopy").onclick=function(){
     var txt=p.name+"\n\n"+p.text.map(function(t){return t.replace(/<[^>]+>/g,"")}).join("\n\n");
     if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){toast("הטקסט הועתק")},function(){toast("לא הצלחנו להעתיק")});
@@ -990,20 +1004,25 @@ bindGo(document);bindPrayers(document);
 function fillCities(sel){sel.innerHTML=Object.keys(CITIES).map(function(k){
   return "<option value='"+k+"'"+(k===state.city?" selected":"")+">📍 "+CITIES[k].name+"</option>"}).join("")}
 fillCities($("citySel"));fillCities($("citySel2"));
-function setCity(k){state.city=k;$("citySel").value=k;$("citySel2").value=k;renderAll();toast("הזמנים חושבו ל"+CITIES[k].name)}
+$("nusachSel").value=state.nusach;
+$("methodSel").value=state.method;
+document.body.classList.toggle("dark",!!state.dark);
+$("darkSwitch").classList.toggle("on",!!state.dark);
+document.querySelectorAll("[data-rem]").forEach(function(sw){sw.classList.toggle("on",!!state.rem[sw.dataset.rem])});
+function setCity(k){state.city=k;saveSettings();$("citySel").value=k;$("citySel2").value=k;renderAll();toast("הזמנים חושבו ל"+CITIES[k].name)}
 $("citySel").onchange=function(){setCity(this.value)};
 $("citySel2").onchange=function(){setCity(this.value)};
-$("nusachSel").onchange=function(){state.nusach=this.value;renderPrayers();toast("הנוסח שונה ל"+state.nusach)};
-function setMethod(m){state.method=m;renderAll()}
+$("nusachSel").onchange=function(){state.nusach=this.value;saveSettings();renderPrayers();toast("הנוסח שונה ל"+state.nusach)};
+function setMethod(m){state.method=m;saveSettings();renderAll()}
 $("methodSel").onchange=function(){setMethod(this.value)};
 document.querySelectorAll("#methodChips .chip").forEach(function(c){c.onclick=function(){setMethod(c.dataset.method)}});
-$("darkSwitch").onclick=function(){document.body.classList.toggle("dark");this.classList.toggle("on",document.body.classList.contains("dark"));renderSky()};
+$("darkSwitch").onclick=function(){state.dark=!state.dark;document.body.classList.toggle("dark",state.dark);this.classList.toggle("on",state.dark);saveSettings();renderSky()};
 function syncFontLbl(){$("fontLbl").textContent=state.font<1.2?"קטן":state.font>1.5?"גדול":"רגיל"}
-$("fontPlus").onclick=function(){state.font=Math.min(1.9,state.font+0.12);syncFontLbl();toast("גודל הטקסט הוגדל")};
-$("fontMinus").onclick=function(){state.font=Math.max(1,state.font-0.12);syncFontLbl();toast("גודל הטקסט הוקטן")};
+$("fontPlus").onclick=function(){state.font=Math.min(1.9,state.font+0.12);syncFontLbl();saveSettings();toast("גודל הטקסט הוגדל")};
+$("fontMinus").onclick=function(){state.font=Math.max(1,state.font-0.12);syncFontLbl();saveSettings();toast("גודל הטקסט הוקטן")};
 document.querySelectorAll("[data-rem]").forEach(function(sw){sw.onclick=function(){
   var k=sw.dataset.rem;state.rem[k]=!state.rem[k];
-  document.querySelectorAll("[data-rem='"+k+"']").forEach(function(x){x.classList.toggle("on",state.rem[k])});
+  document.querySelectorAll("[data-rem='"+k+"']").forEach(function(x){x.classList.toggle("on",state.rem[k])});saveSettings();
   toast(state.rem[k]?"התזכורת הופעלה":"התזכורת כובתה");};});
 $("calPrev").onclick=function(){state.calOffset--;renderCalendar()};
 $("calNext").onclick=function(){state.calOffset++;renderCalendar()};
@@ -1090,6 +1109,7 @@ var gb2=$("geoBtn2"); if(gb2)gb2.onclick=useMyLocation;
 /* stars */
 (function(){var h="";for(var i=0;i<42;i++){h+="<i style='top:"+(Math.random()*46)+"%;right:"+(Math.random()*100)+"%;animation-delay:"+(Math.random()*3)+"s'></i>"}$("stars").innerHTML=h})();
 
+syncFontLbl();
 renderAll();
 setInterval(function(){
   var now=new Date(),np=nextPrayer(now);
