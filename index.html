@@ -45,7 +45,7 @@ h1,h2,h3{font-family:Rubik,Heebo,sans-serif;margin:0}
 select.pill{appearance:none;padding-inline-end:26px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23E7D3A2' fill='none' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 10px center}
 select.pill option{color:#111D34}
 .icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(231,211,162,.35);background:rgba(231,211,162,.12);color:#F0E2BC;font-size:1.05rem;display:grid;place-items:center}
-.hero-date{text-align:center;margin-top:20px;position:relative;z-index:2}
+.hero-date{text-align:center;margin-top:20px;position:relative;z-index:2;padding-right:72px}
 .hero-date .heb{font-family:"Frank Ruhl Libre",serif;font-size:2.15rem;font-weight:900;line-height:1.15}
 .hero-date .greg{color:#C9D2E6;margin-top:4px;font-weight:500}
 .arch{margin:20px auto 0;max-width:340px;border:1px solid rgba(231,211,162,.45);border-bottom:none;border-radius:170px 170px 0 0;padding:26px 18px 14px;text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(231,211,162,.20),transparent 65%);position:relative;z-index:2}
@@ -61,8 +61,8 @@ select.pill option{color:#111D34}
 
 /* day / night sky */
 .hero{transition:background 1.2s ease,color 1.2s ease}
-.sky-body{position:absolute;top:calc(env(safe-area-inset-top,0px) + 172px);left:50%;transform:translateX(-50%);z-index:1;text-align:center;width:134px;pointer-events:none}
-.sky-body svg{width:120px;height:120px;display:block;margin:0 auto;filter:drop-shadow(0 0 22px rgba(231,211,162,.6)) drop-shadow(0 0 55px rgba(231,211,162,.28))}
+.sky-body{position:absolute;top:calc(env(safe-area-inset-top,0px) + 60px);right:8px;z-index:1;text-align:center;width:86px;pointer-events:none}
+.sky-body svg{width:80px;height:80px;display:block;margin:0 auto;filter:drop-shadow(0 0 16px rgba(231,211,162,.55)) drop-shadow(0 0 38px rgba(231,211,162,.25))}
 .hero-date,.arch{text-shadow:0 1px 10px rgba(6,12,26,.55),0 0 2px rgba(6,12,26,.6)}
 .arch{background:radial-gradient(ellipse at 50% 32%,rgba(13,24,48,.66),rgba(13,24,48,.34) 58%,transparent 80%)}
 .sun-rays{transform-origin:50px 50px;animation:sunspin 60s linear infinite}
