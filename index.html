@@ -469,7 +469,22 @@ function zmanimFor(date,cityKey,method){
 }
 function zById(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null}
 function fmt(d){if(!d)return"--:--";return new Intl.DateTimeFormat("he-IL",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Jerusalem"}).format(d)}
-function hebDate(d){return new Intl.DateTimeFormat("he-IL-u-ca-hebrew",{day:"numeric",month:"long",year:"numeric"}).format(d)}
+function hebYearLetters(y){
+  var n=y%1000;
+  if(n===0)return "אבגדהוזחט"[Math.floor(y/1000)-1]+"׳";
+  var s="",h=Math.floor(n/100),r=n%100;
+  while(h>=4){s+="ת";h-=4}
+  if(h)s+="קרש"[h-1];
+  if(r===15)s+="טו";else if(r===16)s+="טז";
+  else{
+    var t=Math.floor(r/10),o=r%10;
+    if(t)s+=o?"יכלמנסעפצ"[t-1]:"יךלםןסעףץ"[t-1];
+    if(o)s+="אבגדהוזחט"[o-1];
+  }
+  return s.length>1?s.slice(0,-1)+"״"+s.slice(-1):s+"׳";
+}
+var HEB_MONTHS={"Tishri":"תשרי","Heshvan":"חשון","Kislev":"כסלו","Tevet":"טבת","Shevat":"שבט","Adar":"אדר","Adar I":"אדר א׳","Adar II":"אדר ב׳","Nisan":"ניסן","Iyar":"אייר","Sivan":"סיון","Tamuz":"תמוז","Av":"אב","Elul":"אלול"};
+function hebDate(d){var h=hebParts(d);return h.day+" ב"+(HEB_MONTHS[h.month]||h.month)+" "+hebYearLetters(h.year)}
 function hebParts(d){
   var p=new Intl.DateTimeFormat("en-u-ca-hebrew",{day:"numeric",month:"long",year:"numeric"}).formatToParts(d),o={};
   p.forEach(function(x){o[x.type]=x.value}); o.day=+o.day; o.year=+o.year; return o;
