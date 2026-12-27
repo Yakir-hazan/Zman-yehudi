@@ -1,0 +1,13 @@
+{
+  "name": "זמן יהודי",
+  "short_name": "זמן יהודי",
+  "description": "זמני תפילה, שבת, חגים, סידור ולוח שנה עברי",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#111D34",
+  "theme_color": "#111D34",
+  "icons": []
+}
