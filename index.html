@@ -61,9 +61,10 @@ select.pill option{color:#111D34}
 
 /* day / night sky */
 .hero{transition:background 1.2s ease,color 1.2s ease}
-.sky-body{position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);left:8px;z-index:2;text-align:center;width:66px;pointer-events:none}
-.sky-body svg{width:46px;height:46px;display:block;margin:0 auto;filter:drop-shadow(0 0 14px rgba(231,211,162,.55))}
-.sky-lbl{font-size:.68rem;font-weight:700;color:#E7D3A2;margin-top:2px;line-height:1.25;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.sky-body{position:absolute;top:calc(env(safe-area-inset-top,0px) + 138px);left:50%;transform:translateX(-50%);z-index:1;text-align:center;width:216px;pointer-events:none}
+.sky-body svg{width:202px;height:202px;display:block;margin:0 auto;filter:drop-shadow(0 0 34px rgba(231,211,162,.65)) drop-shadow(0 0 90px rgba(231,211,162,.28))}
+.hero-date,.arch{text-shadow:0 1px 10px rgba(6,12,26,.55),0 0 2px rgba(6,12,26,.6)}
+.arch{background:radial-gradient(ellipse at 50% 32%,rgba(13,24,48,.66),rgba(13,24,48,.34) 58%,transparent 80%)}
 .sun-rays{transform-origin:50px 50px;animation:sunspin 60s linear infinite}
 @keyframes sunspin{to{transform:rotate(360deg)}}
 .hero.day{background:linear-gradient(180deg,#5E9BD8,#9CC8EE 55%,#F2DFB4);color:#16294D}
@@ -71,13 +72,13 @@ select.pill option{color:#111D34}
 .hero.day .greg{color:#33507E}
 .hero.day .pill{background:rgba(255,255,255,.45);border-color:rgba(22,41,77,.25);color:#16294D}
 .hero.day .icon-btn{background:rgba(255,255,255,.45);border-color:rgba(22,41,77,.25);color:#16294D}
-.hero.day .arch{border-color:rgba(22,41,77,.30);background:radial-gradient(ellipse at 50% 0%,rgba(255,244,200,.75),transparent 65%)}
-.hero.day .arch .lbl{color:#8A6414}
+.hero.day .arch{border-color:rgba(22,41,77,.30);background:radial-gradient(ellipse at 50% 32%,rgba(255,250,230,.74),rgba(255,250,230,.42) 58%,transparent 80%)}
+.hero.day .hero-date,.hero.day .arch{text-shadow:0 1px 10px rgba(255,252,240,.85),0 0 2px rgba(255,252,240,.9)}
+.hero.day .hero.day .arch .lbl{color:#8A6414}
 .hero.day .arch .count{color:#33507E}
 .hero.day .arch .count b{color:#8A6414}
 .hero.day .skyline path{fill:#33507E}
-.hero.day .sky-lbl{color:#7A5808;text-shadow:none}
-.hero.dawn{background:linear-gradient(180deg,#2A3E66,#7E6A8E 55%,#E8A56B);color:#FFF6E2}
+.hero.day .hero.dawn{background:linear-gradient(180deg,#2A3E66,#7E6A8E 55%,#E8A56B);color:#FFF6E2}
 .hero.dusk{background:linear-gradient(180deg,#1B2C4D,#6E4E6E 55%,#D97E4A);color:#FFF1DC}
 .hero.dawn .stars,.hero.dusk .stars{opacity:.35}
 .stars{transition:opacity 1.2s ease}
@@ -756,9 +757,10 @@ function moonSVG(m){
   var term=(m.illum<0.5)?(m.waxing?0:1):(m.waxing?1:0);
   var d="M "+c+" "+(c-r)+" A "+r+" "+r+" 0 0 "+outer+" "+c+" "+(c+r)+
         " A "+rx.toFixed(2)+" "+r+" 0 0 "+term+" "+c+" "+(c-r)+" Z";
-  return "<svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='rgba(20,32,56,.55)' stroke='rgba(231,211,162,.35)'/>"+
+  return "<svg viewBox='0 0 100 100'><defs><clipPath id='moonLit'><path d='"+d+"'/></clipPath></defs>"+
+    "<circle cx='50' cy='50' r='46' fill='rgba(20,32,56,.55)' stroke='rgba(231,211,162,.35)'/>"+
     "<path d='"+d+"' fill='#F3E9C8'/>"+
-    "<circle cx='38' cy='38' r='6' fill='rgba(190,175,135,.35)'/><circle cx='60' cy='62' r='8' fill='rgba(190,175,135,.28)'/><circle cx='58' cy='34' r='4' fill='rgba(190,175,135,.3)'/></svg>";
+    "<g clip-path='url(#moonLit)'><circle cx='38' cy='38' r='6' fill='rgba(190,175,135,.35)'/><circle cx='60' cy='62' r='8' fill='rgba(190,175,135,.28)'/><circle cx='58' cy='34' r='4' fill='rgba(190,175,135,.3)'/><circle cx='34' cy='62' r='4.5' fill='rgba(190,175,135,.3)'/><circle cx='68' cy='46' r='3.5' fill='rgba(190,175,135,.32)'/></g></svg>";
 }
 function sunSVG(){
   var rays="";
@@ -766,7 +768,7 @@ function sunSVG(){
     rays+="<line x1='"+(50+34*Math.cos(a)).toFixed(1)+"' y1='"+(50+34*Math.sin(a)).toFixed(1)+
           "' x2='"+(50+44*Math.cos(a)).toFixed(1)+"' y2='"+(50+44*Math.sin(a)).toFixed(1)+
           "' stroke='#F5B942' stroke-width='4' stroke-linecap='round'/>";}
-  return "<svg viewBox='0 0 100 100'><g class='sun-rays'>"+rays+"</g>"+
+  return "<svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='47' fill='rgba(255,217,94,.20)'/><circle cx='50' cy='50' r='38' fill='rgba(255,217,94,.22)'/><g class='sun-rays'>"+rays+"</g>"+
     "<circle cx='50' cy='50' r='27' fill='#FFD95E' stroke='#F5B942' stroke-width='3'/>"+
     "<circle cx='50' cy='50' r='20' fill='#FFE89A'/></svg>";
 }
@@ -786,13 +788,13 @@ function renderSky(){
   if(mode!=="night")hero.classList.add(mode);
   var m=moonPhase(now);
   if(mode==="day"){
-    body.innerHTML=sunSVG()+"<div class='sky-lbl'>☀️ שקיעה "+fmt(sunset)+"</div>";
+    body.innerHTML=sunSVG();
   }else if(mode==="dawn"){
-    body.innerHTML=sunSVG()+"<div class='sky-lbl'>🌅 זריחה "+fmt(sunrise)+"</div>";
+    body.innerHTML=sunSVG();
   }else if(mode==="dusk"){
-    body.innerHTML=sunSVG()+"<div class='sky-lbl'>🌇 שקיעה "+fmt(sunset)+"</div>";
+    body.innerHTML=sunSVG();
   }else{
-    body.innerHTML=moonSVG(m)+"<div class='sky-lbl'>🌙 "+(m.illum>0.97?"ירח מלא":m.illum<0.03?"מולד":(m.waxing?"מתמלא":"מתמעט"))+" · "+Math.round(m.illum*100)+"%</div>";
+    body.innerHTML=moonSVG(m);
   }
 }
 function renderHome(){
