@@ -292,13 +292,12 @@ details.guide-det div{line-height:1.8;color:var(--muted);margin-top:8px}
   <div class="sec-head"><h2>קיצורי דרך</h2></div>
   <div class="grid3">
     <button class="shortcut" data-prayer="shema"><span class="ic">📜</span>קריאת שמע</button>
-    <button class="shortcut" data-prayer="tefillin"><span class="ic">⬛</span>תפילין</button>
     <button class="shortcut" data-prayer="derech"><span class="ic">🧭</span>תפילת הדרך</button>
     <button class="shortcut" data-prayer="tehillim"><span class="ic">🎵</span>תהילים</button>
     <button class="shortcut" data-go="calendar"><span class="ic">🗓️</span>לוח שנה</button>
     <button class="shortcut" data-go="holidays"><span class="ic">🕎</span>חגים</button>
     <button class="shortcut" data-go="parasha"><span class="ic">📖</span>פרשת השבוע</button>
-    <button class="shortcut" data-go="guide"><span class="ic">⬛</span>מדריך המצוות</button>
+    <button class="shortcut" data-go="guide"><span class="ic">⬛</span>מדריך המצוות ותפילין</button>
   </div>
   <p class="footer-note">הזמנים מחושבים אסטרונומית לעיר שנבחרה. לפני שבת וחג כדאי לוודא מול לוח בית הכנסת המקומי.</p>
 </section>
@@ -508,6 +507,11 @@ details.guide-det div{line-height:1.8;color:var(--muted);margin-top:8px}
   <div class="grid2">
     <button class="guide-card" data-guide="tefillin"><span class="gic">⬛</span><b>איך מניחים תפילין?</b><span>של יד, שבע כריכות, של ראש וכריכת האצבע</span><span class="gsteps">6 שלבים · בואו נתחיל ›</span></button>
     <button class="guide-card" data-guide="tzitzit"><span class="gic">🤍</span><b>איך לובשים ציצית?</b><span>בדיקת החוטים, ברכה, עיטוף וסידור</span><span class="gsteps">5 שלבים · בואו נתחיל ›</span></button>
+  </div>
+  <div class="card" id="guideSederCard">
+    <h2><span class="dot"></span>סדר הנחת תפילין והברכות</h2>
+    <p class="muted small" style="line-height:1.7;margin:8px 0 0">הסדר המלא, הברכות והפרשיות — באותו דף עם המדריך.</p>
+    <div class="prayer-text" id="guideSederText" style="margin-top:12px"></div>
   </div>
   <details class="guide-det"><summary>הלכות בקצרה</summary><div>
     תפילין מניחים ביום חול מהזמן ״משיכיר״ ועד השקיעה; בשבת וביום טוב אין מניחים, ובארץ ישראל נוהגים שלא להניח גם בחול המועד.
@@ -1233,6 +1237,7 @@ function siddurHtml(secs){
   return secs.map(function(s,i){return "<h3 id='sec"+i+"' style='scroll-margin-top:70px'>"+s[0]+"</h3>"+s[1].map(function(x){return "<p>"+x.replace(/\n/g,"<br>")+"</p>"}).join("")}).join("");
 }
 function openPrayer(id){
+  if(id==="tefillin"){go("guide");setTimeout(function(){var el=$("guideSederCard");if(el)el.scrollIntoView({behavior:"smooth"})},60);return}
   var p=null;PRAYERS.forEach(function(x){if(x.id===id)p=x});if(!p)return;
   var isTeh=p.id==="tehillim"&&typeof PSALMS!=="undefined",picker="";
   readerKey=p.id;
@@ -1334,8 +1339,7 @@ function renderTefillin(){
   var html="<div class='small' style='color:#CDBE93;font-weight:700'>⬛ זמן הנחת תפילין · משיכיר · "+CITIES[state.city].name+"</div>"+
    "<div class='big'>"+fmt(mish)+"</div>"+
    "<p style='margin:6px 0 0;line-height:1.7;color:#EDE4CB'>"+(note?note:(now<mish?"עוד "+dur(mish-now)+" עד תחילת זמן ההנחה.":"זמן ההנחה החל — אפשר להניח טלית ותפילין עד השקיעה ("+fmt(zById(z,"sunset").time)+"). מחר משיכיר ב־"+fmt(tomorrow)+"."))+"</p>"+
-   "<button class='btn goldbtn' data-prayer='tefillin'>סדר הנחת תפילין והברכות</button>"+
-   "<button class='btn ghost' data-go='guide' style='margin-top:10px;color:#F0E2BC;border-color:rgba(231,211,162,.5)'>מדריך המצוות — תפילין וציצית שלב אחר שלב</button>";
+   "<button class='btn goldbtn' data-go='guide'>מדריך המצוות וסדר הנחת תפילין</button>";
   $("homeTefillin").innerHTML=html; $("zmanimTefillin").innerHTML=html;
   bindPrayers($("homeTefillin")); bindPrayers($("zmanimTefillin")); bindGo($("homeTefillin")); bindGo($("zmanimTefillin"));
 }
@@ -1579,6 +1583,9 @@ $("guideNext").onclick=function(){var steps=guideSteps();guideDone[guideKind+gui
  if(guideStep<steps.length-1){guideStep++;renderGuideStep()}else{toast("כל הכבוד! סיימתם את המדריך 🙏");go("guide")}};
 $("guideSkip").onclick=function(){var steps=guideSteps();guideDone[guideKind+guideStep]=1;
  if(guideStep<steps.length-1){guideStep++;renderGuideStep()}};
+/* seder hanachat tefillin lives on the same page as the guide */
+(function(){var p=null;PRAYERS.forEach(function(x){if(x.id==="tefillin")p=x});
+ if(p&&$("guideSederText"))$("guideSederText").innerHTML=p.text.map(function(t){return "<p>"+t+"</p>"}).join("");})();
 renderGuideHome();
 
 syncFontLbl();
