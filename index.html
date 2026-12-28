@@ -74,11 +74,11 @@ select.pill option{color:#111D34}
 .hero.day .icon-btn{background:rgba(255,255,255,.45);border-color:rgba(22,41,77,.25);color:#16294D}
 .hero.day .arch{border-color:rgba(22,41,77,.30);background:radial-gradient(ellipse at 50% 32%,rgba(255,250,230,.74),rgba(255,250,230,.42) 58%,transparent 80%)}
 .hero.day .hero-date,.hero.day .arch{text-shadow:0 1px 10px rgba(255,252,240,.85),0 0 2px rgba(255,252,240,.9)}
-.hero.day .hero.day .arch .lbl{color:#8A6414}
+.hero.day .arch .lbl{color:#8A6414}
 .hero.day .arch .count{color:#33507E}
 .hero.day .arch .count b{color:#8A6414}
 .hero.day .skyline path{fill:#33507E}
-.hero.day .hero.dawn{background:linear-gradient(180deg,#2A3E66,#7E6A8E 55%,#E8A56B);color:#FFF6E2}
+.hero.dawn{background:linear-gradient(180deg,#2A3E66,#7E6A8E 55%,#E8A56B);color:#FFF6E2}
 .hero.dusk{background:linear-gradient(180deg,#1B2C4D,#6E4E6E 55%,#D97E4A);color:#FFF1DC}
 .hero.dawn .stars,.hero.dusk .stars{opacity:.35}
 .stars{transition:opacity 1.2s ease}
@@ -791,21 +791,18 @@ function renderSky(){
   var now=new Date(),z=zmanimFor(now);
   var sunrise=zById(z,"sunrise").time,sunset=zById(z,"sunset").time;
   var alot=zById(z,"alot").time,tzeit=zById(z,"tzeit").time;
-  var forcedDark=document.body.classList.contains("dark");
+  /* Sky always follows real time. Manual dark mode only darkens cards/UI,
+     it must not force night / hide the sun after sunrise. */
   var mode;
-  if(forcedDark)mode="night";
-  else if(now>=sunrise&&now<sunset)mode=(now-sunrise<45*6e4)?"dawn":(sunset-now<45*6e4)?"dusk":"day";
+  if(now>=sunrise&&now<sunset)mode=(now-sunrise<45*6e4)?"dawn":(sunset-now<45*6e4)?"dusk":"day";
   else if(now>=alot&&now<sunrise)mode="dawn";
   else if(now>=sunset&&now<tzeit)mode="dusk";
   else mode="night";
   hero.classList.remove("day","dawn","dusk");
   if(mode!=="night")hero.classList.add(mode);
   var m=moonPhase(now);
-  if(mode==="day"){
-    body.innerHTML=sunSVG();
-  }else if(mode==="dawn"){
-    body.innerHTML=sunSVG();
-  }else if(mode==="dusk"){
+  /* Sun only between sunrise and sunset; moon otherwise (incl. dawn before sunrise). */
+  if(now>=sunrise&&now<sunset){
     body.innerHTML=sunSVG();
   }else{
     body.innerHTML=moonSVG(m);
