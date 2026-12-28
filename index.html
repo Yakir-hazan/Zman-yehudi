@@ -85,22 +85,24 @@ select.pill option{color:#111D34}
 .hero.dawn .arch,.hero.dusk .arch{background:radial-gradient(ellipse at 50% 32%,rgba(255,214,140,.38),rgba(255,190,110,.16) 58%,transparent 80%)}
 .hero.day .sky-body,.hero.dawn .sky-body,.hero.dusk .sky-body{top:calc(env(safe-area-inset-top,0px) + 124px)}
 .hero.dawn .arch .lbl,.hero.dusk .arch .lbl{color:#FFE9A8;text-shadow:0 1px 8px rgba(90,50,0,.85)}
-/* hero texts: design 32 purple/pink/gold + Heebo Black (upper half only) */
+/* hero texts: black + Heebo Black (upper half only); night stays white for readability */
 .hero .hero-date .heb,.hero .arch .next-name,.hero .arch .next-time{font-family:Heebo,system-ui,sans-serif;font-weight:900}
-.hero .hero-date .heb{color:#F3EEFF}
-.hero .hero-date .heb .yr,.hero .arch .next-name{background:linear-gradient(90deg,#B79CFF,#F2A7C3,#E7D3A2);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
-.hero .hero-date .greg{color:#CFC4E8;font-family:Heebo,system-ui,sans-serif}
-.hero .arch .lbl{color:#CFC4E8;font-family:Heebo,system-ui,sans-serif;font-weight:800}
-.hero .arch .next-time{color:#F7F2FF}
-.hero .arch .count{display:inline-block;margin-top:6px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.14);color:#F3EEFF;font-family:Heebo,system-ui,sans-serif;font-weight:800}
-.hero .arch .count b{color:#FFE9A8}
-.hero.day .hero-date .heb{color:#2E1A47}
-.hero.day .hero-date .heb .yr,.hero.day .arch .next-name{background:linear-gradient(90deg,#6D28D9,#C94F7C,#C9A227);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero.day .hero-date .greg{color:#6B5B95}
-.hero.day .arch .lbl{color:#6B5B95}
-.hero.day .arch .next-time{color:#2E1A47}
-.hero.day .arch .count{background:rgba(255,255,255,.55);color:#2E1A47}
-.hero.day .arch .count b{color:#8A2D5B}
+.hero .hero-date .heb{color:#FFFFFF}
+.hero .hero-date .heb .yr,.hero .arch .next-name{background:none;-webkit-background-clip:initial;background-clip:initial;color:#FFFFFF;text-shadow:none}
+.hero .hero-date .greg{color:#D8DEE9;font-family:Heebo,system-ui,sans-serif}
+.hero .arch .lbl{color:#D8DEE9;font-family:Heebo,system-ui,sans-serif;font-weight:800}
+.hero .arch .next-time{color:#FFFFFF}
+.hero .arch .count{display:inline-block;margin-top:6px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.14);color:#FFFFFF;font-family:Heebo,system-ui,sans-serif;font-weight:800}
+.hero .arch .count b{color:#FFFFFF}
+.hero.day{color:#111111}
+.hero.day .pill,.hero.day .icon-btn{color:#111111;border-color:rgba(0,0,0,.25)}
+.hero.day .hero-date .heb{color:#111111}
+.hero.day .hero-date .heb .yr,.hero.day .arch .next-name{background:none;-webkit-background-clip:initial;background-clip:initial;color:#111111}
+.hero.day .hero-date .greg{color:#444444}
+.hero.day .arch .lbl{color:#444444}
+.hero.day .arch .next-time{color:#111111}
+.hero.day .arch .count{background:rgba(255,255,255,.55);color:#111111}
+.hero.day .arch .count b{color:#111111}
 .stars{transition:opacity 1.2s ease}
 .skyline{display:block;width:calc(100% + 44px);margin:6px -22px 0;position:relative;z-index:1}
 /* CARDS */
