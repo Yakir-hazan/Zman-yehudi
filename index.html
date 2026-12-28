@@ -9,7 +9,7 @@
 <title>זמן יהודי</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Rubik:wght@500;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Rubik:wght@500;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --night:#111D34; --night2:#1B2C4D; --gold:#C9A45C; --gold2:#E7D3A2; --bg:#F7F4ED;
@@ -85,6 +85,22 @@ select.pill option{color:#111D34}
 .hero.dawn .arch,.hero.dusk .arch{background:radial-gradient(ellipse at 50% 32%,rgba(255,214,140,.38),rgba(255,190,110,.16) 58%,transparent 80%)}
 .hero.day .sky-body,.hero.dawn .sky-body,.hero.dusk .sky-body{top:calc(env(safe-area-inset-top,0px) + 124px)}
 .hero.dawn .arch .lbl,.hero.dusk .arch .lbl{color:#FFE9A8;text-shadow:0 1px 8px rgba(90,50,0,.85)}
+/* hero texts: design 32 purple/pink/gold + Heebo Black (upper half only) */
+.hero .hero-date .heb,.hero .arch .next-name,.hero .arch .next-time{font-family:Heebo,system-ui,sans-serif;font-weight:900}
+.hero .hero-date .heb{color:#F3EEFF}
+.hero .hero-date .heb .yr,.hero .arch .next-name{background:linear-gradient(90deg,#B79CFF,#F2A7C3,#E7D3A2);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.hero .hero-date .greg{color:#CFC4E8;font-family:Heebo,system-ui,sans-serif}
+.hero .arch .lbl{color:#CFC4E8;font-family:Heebo,system-ui,sans-serif;font-weight:800}
+.hero .arch .next-time{color:#F7F2FF}
+.hero .arch .count{display:inline-block;margin-top:6px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.14);color:#F3EEFF;font-family:Heebo,system-ui,sans-serif;font-weight:800}
+.hero .arch .count b{color:#FFE9A8}
+.hero.day .hero-date .heb{color:#2E1A47}
+.hero.day .hero-date .heb .yr,.hero.day .arch .next-name{background:linear-gradient(90deg,#6D28D9,#C94F7C,#C9A227);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero.day .hero-date .greg{color:#6B5B95}
+.hero.day .arch .lbl{color:#6B5B95}
+.hero.day .arch .next-time{color:#2E1A47}
+.hero.day .arch .count{background:rgba(255,255,255,.55);color:#2E1A47}
+.hero.day .arch .count b{color:#8A2D5B}
 .stars{transition:opacity 1.2s ease}
 .skyline{display:block;width:calc(100% + 44px);margin:6px -22px 0;position:relative;z-index:1}
 /* CARDS */
@@ -1005,7 +1021,7 @@ function renderSky(){
 function renderHome(){
   renderSky();
   var now=new Date(),z=zmanimFor(now),sh=upcomingShabbat(now),par=parashaFor(sh.sat);
-  $("hebDate").textContent=hebDate(now);
+  var _hd=hebDate(now).split(" ");$("hebDate").innerHTML=esc(_hd.slice(0,-1).join(" "))+" <span class='yr'>"+esc(_hd[_hd.length-1])+"</span>";
   $("gregDate").textContent=gregDate(now)+" · "+CITIES[state.city].name;
   var np=nextPrayer(now);
   $("nextName").textContent=np.name; $("nextTime").textContent=fmt(np.time);
