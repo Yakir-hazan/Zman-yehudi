@@ -594,11 +594,22 @@ var PARASHA_SUM={
  "תרומה":"הציווי על בניית המשכן: ארון, שולחן, מנורה וכלים — ״ועשו לי מקדש ושכנתי בתוכם״.",
  "ויגש":"יהודה ניגש אל יוסף ומציע את עצמו לעבד במקום בנימין. יוסף מתגלה לאחיו: ״אני יוסף״, והמשפחה יורדת למצרים."
 };
+/* weekly reading in Israel, one entry per shabbat from 18.10.2025 to 2060 (generated with @hebcal/core).
+   0-9A-Za-q = index in PARASHOT, "+x" = double parasha starting at x, r-w = holiday shabbat */
+var SEDRA="0123456789ABCDEFGHIJK+LNOvP+Q+SU+VXYZabcde+fhijklmn+orqtu0123456789ABCDEFGHIJKLMNOPQRvSTUVWXYZabcde+fhijklmn+orqtu0123456789ABCDEFGHIJK+LNOvP+Q+SU+VXYZabcde+fhijklmn+oqst0123456789ABCDEFGHIJK+LNOvP+Q+SUVWXYZabcde+fhijklmnopqt0123456789ABCDEFGHIJKLMNOPQRvSTUVWXYZabcde+fhijklmn+orqtu0123456789ABCDEFGHIJK+LNOvP+Q+SU+VXYZabcde+fhijklmn+oqst0123456789ABCDEFGHIJK+LNOvP+Q+SUVWXYZabcde+fhijklmnopqt0123456789ABCDEFGHIJKLMNOPQRvSTUVWXYZabcde+fhijklmn+orqtu0123456789ABCDEFGHIJK+LNOvP+Q+SU+VXYZabcde+fhijklmn+oqst0123456789ABCDEFGHIJKLMNOPQRSvTUVWXYZabcdefghijklmn+oqst0123456789ABCDEFGHIJK+LNOvP+Q+SUVWXYZabcde+fhijklmnopqt0123456789ABCDEFGHIJK+LNOvP+Q+SU+VXYZabcde+fhijklmn+oqst0123456789ABCDEFGHIJKLMNOPQRSvTUVWXYZabcdefghijklmn+oqst0123456789ABCDEFGHIJK+LNOvP+Q+SUVWXYZabcde+fhijklmnopqt0123456789ABCDEFGHIJK+LNOvP+Q+SU+VXYZabcde+fhijklmn+orqtu0123456789ABCDEFGHIJKLMNOPQRvSTUVWXYZabcde+fhijklmn+oqst0123456789ABCDEFGHIJK+LNOvP+Q+SUVWXYZabcde+fhijklmnopqt0123456789ABCDEFGHIJKLMNOPQRvSTUVWXYZabcdefghijklmnopqt0123456789ABCDEFGHIJK+LNOvP+Q+SU+VXYZabcde+fhijklmn+oqst0123456789ABCDEFGHIJKLMNOvP+Q+SU+VXYZabcde+fhijklmnopqt0123456789ABCDEFGHIJKLMNOPQRvSTUVWXYZabcdefghijklmnopqt0123456789ABCDEFGHIJK+LNOvP+Q+SU+VXYZabcde+fhijklmn+orqtu0123456789ABCDEFGHIJK+LNOvP+Q+SU+VXYZabcde+fhijklmnopqt0123456789ABCDEFGHIJKLMNOPQRvSTUVWXYZabcdefghijklmnopqt0123456789ABCDEFGHIJK+LNOvP+Q+SU+VXYZabcde+fhijklmn+orqtu0123456789ABCDEFGHIJK+LNOvP+Q+SU+VXYZabcde+fhijklmn+oqst0123456789ABCDEFGHIJKLMNOPQRSvTUVWXYZabcdefghijklmnopqt0123456789ABCDEFGHIJK+LNOvP+Q+SU+VXYZabcde+fhijklmn+orqtu0123456789ABCDEFGHIJKLMNOPQRvSTUVWXYZabcde+fhijklmn+orqtu0123456789ABCDEFGHIJK+LNOvP+Q+SU+VXYZabcde+fhijklmn+oqst0123456789ABCDEFGHIJK+LNOvP+Q+SUVWXYZabcde+fhijklmnopqt0123456789ABCDEFGHIJKLMNOPQRvSTUVWXYZabcde+fhijklmn+orqtu0123456789ABCDEFGHIJK+LNOvP+Q+SU+VXYZabcde+fhijklmn+oqst0123456789ABCDEFGHIJK+LNOvP+Q+SUVWXYZabcde+fhijklmnopqt0123456789ABCDEFGHIJKLMNOPQRvSTUVWXYZabcde+fhijklmn+orqtu0123456789";
+var HOLIDAY_SHABBAT=["ראש השנה","יום הכיפורים","סוכות","שמיני עצרת","פסח","שבועות"];
+var SEDRA_WEEKS=null;
 function parashaFor(saturday){
-  var anchor=new Date(2026,9,10); /* Bereshit 5787 */
-  var weeks=Math.round((new Date(saturday.getFullYear(),saturday.getMonth(),saturday.getDate())-anchor)/(7*864e5));
-  var idx=((weeks%54)+54)%54;
-  return{name:PARASHOT[idx],summary:PARASHA_SUM[PARASHOT[idx]]||"פרשת "+PARASHOT[idx]+" — קריאת התורה של שבת זו. מומלץ לקרוא את הפרשה שנים מקרא ואחד תרגום במהלך השבוע."};
+  var A="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+  if(!SEDRA_WEEKS)SEDRA_WEEKS=SEDRA.match(/\+?./g);
+  var days=(Date.UTC(saturday.getFullYear(),saturday.getMonth(),saturday.getDate())-Date.UTC(2025,9,18))/864e5;
+  var w=SEDRA_WEEKS[Math.round(days/7)];
+  if(!w)return{name:"—",title:"שבת",summary:""};
+  var dbl=w.charAt(0)==="+",i=A.indexOf(w.charAt(w.length-1));
+  if(i>=PARASHOT.length-1){var h="שבת "+HOLIDAY_SHABBAT[i-53];return{name:h,title:h,summary:"בשבת זו קוראים את קריאת החג."};}
+  var names=dbl?[PARASHOT[i],PARASHOT[i+1]]:[PARASHOT[i]],name=names.join("־");
+  var sum=names.map(function(n){return PARASHA_SUM[n]}).filter(Boolean).join(" ");
+  return{name:name,title:(dbl?"פרשות ":"פרשת ")+name,summary:sum||(dbl?"פרשות ":"פרשת ")+name+" — קריאת התורה של שבת זו. מומלץ לקרוא את הפרשה שנים מקרא ואחד תרגום במהלך השבוע."};
 }
 
 /* ---------- daf yomi & tehillim ---------- */
@@ -857,7 +868,7 @@ function renderHome(){
   var mini=[["sunrise","הנץ החמה"],["shema","סוף ק״ש"],["sunset","שקיעה"],["tzeit","צאת הכוכבים"],["minchaK","מנחה קטנה"],["alot","עלות השחר"]];
   $("homeMini").innerHTML=mini.map(function(m){var zz=zById(z,m[0]);
     return "<div class='mini"+(zz.time>now&&zz.time-now<36e5?" hot":"")+"'><div class='t'>"+fmt(zz.time)+"</div><div class='l'>"+zz.icon+" "+m[1]+"</div></div>"}).join("");
-  $("homeParasha").textContent="פרשת "+par.name;
+  $("homeParasha").textContent=par.title;
   $("homeCandle").textContent=fmt(sh.candle); $("homeHavdalah").textContent=fmt(sh.havdalah);
   $("homeCandleDay").textContent=DAYS[sh.fri.getDay()]+" "+sh.fri.getDate()+"."+(sh.fri.getMonth()+1);
   $("shabbatCountLbl").textContent=now<sh.candle?"שבת הקרובה · בעוד "+dur(sh.candle-now):"שבת שלום!";
@@ -882,7 +893,7 @@ function renderZmanim(){
 }
 function renderShabbat(){
   var now=new Date(),sh=upcomingShabbat(now),par=parashaFor(sh.sat);
-  $("shabbatSub").textContent="פרשת "+par.name+" · "+hebDate(sh.sat)+" · "+CITIES[state.city].name;
+  $("shabbatSub").textContent=par.title+" · "+hebDate(sh.sat)+" · "+CITIES[state.city].name;
   $("shCandle").textContent=fmt(sh.candle); $("shSunset").textContent=fmt(sh.sunset);
   $("shHavdalah").textContent=fmt(sh.havdalah); $("shRt").textContent=fmt(sh.rt);
   if(now<sh.candle){$("shabbatCountdownLbl").textContent="עד הדלקת נרות · "+DAYS[sh.fri.getDay()];$("shabbatCountdown").textContent=dur(sh.candle-now);}
@@ -891,7 +902,7 @@ function renderShabbat(){
   var ids=["alot","sunrise","shema","chatzot","minchaK","sunset","tzeit"];
   $("shabbatZmanim").innerHTML=ids.map(function(id){return zrow(zById(sh.satZmanim,id),null)}).join("")+
     "<div class='zrow'><div class='zn'><span class='ic'>🕯️</span><div>הדלקת נרות<div class='small muted' style='font-weight:400'>"+DAYS[sh.fri.getDay()]+" · "+CITIES[state.city].candle+" דקות לפני השקיעה</div></div></div><div class='zt'>"+fmt(sh.candle)+"</div></div>";
-  $("shabbatParashaCard").innerHTML="<h2><span class='dot'></span>פרשת "+par.name+"</h2><p style='line-height:1.8;margin:10px 0 0'>"+esc(par.summary)+"</p><button class='btn ghost' data-go='parasha' style='margin-top:12px'>תקציר, דבר תורה ולימוד יומי</button>";
+  $("shabbatParashaCard").innerHTML="<h2><span class='dot'></span>"+par.title+"</h2><p style='line-height:1.8;margin:10px 0 0'>"+esc(par.summary)+"</p><button class='btn ghost' data-go='parasha' style='margin-top:12px'>תקציר, דבר תורה ולימוד יומי</button>";
   bindGo($("shabbatParashaCard"));
 }
 function renderCalendar(){
@@ -1069,7 +1080,7 @@ function shareText(){
   return "🕯️ *זמן יהודי* · "+hebDate(now)+" · "+CITIES[state.city].name+"\n"+
    "⬛ הנחת תפילין (משיכיר) "+fmt(zById(z,"mish").time)+" · 🌅 הנץ "+fmt(zById(z,"sunrise").time)+" · 📜 סוף ק״ש "+fmt(zById(z,"shema").time)+"\n"+
    "🌆 שקיעה "+fmt(zById(z,"sunset").time)+" · ✨ צאת הכוכבים "+fmt(zById(z,"tzeit").time)+"\n"+
-   "🕯️ שבת פרשת *"+par.name+"*: הדלקת נרות "+fmt(sh.candle)+", צאת שבת "+fmt(sh.havdalah)+"\n"+
+   "🕯️ *"+par.title+"*: הדלקת נרות "+fmt(sh.candle)+", צאת שבת "+fmt(sh.havdalah)+"\n"+
    "שבת שלום! https://zman-yehudi.vercel.app";
 }
 function doShare(){
@@ -1088,7 +1099,7 @@ function downloadICS(){
     evs.push("BEGIN:VEVENT\r\nUID:"+Math.random().toString(36).slice(2)+"@zman-yehudi\r\nDTSTAMP:"+icsDate(now)+
       "\r\nDTSTART:"+icsDate(start)+"\r\nDTEND:"+icsDate(new Date(start.getTime()+36e5))+"\r\nSUMMARY:"+title+
       (alarmMin?"\r\nBEGIN:VALARM\r\nTRIGGER:-PT"+alarmMin+"M\r\nACTION:DISPLAY\r\nDESCRIPTION:"+title+"\r\nEND:VALARM":"")+"\r\nEND:VEVENT");}
-  if(state.rem.candle)ev("הדלקת נרות · פרשת "+par.name,sh.candle,30);
+  if(state.rem.candle)ev("הדלקת נרות · "+par.title,sh.candle,30);
   ev("צאת שבת · הבדלה",sh.havdalah,0);
   if(state.rem.shema){var z=zmanimFor(addDays(now,1));ev("סוף זמן קריאת שמע",zById(z,"shema").time,15);}
   if(state.rem.tefillin){for(var i=1;i<=7;i++){var dd=addDays(now,i);if(dd.getDay()!==6)ev("הנחת תפילין · משיכיר",zById(zmanimFor(dd),"mish").time,0);}}
@@ -1117,7 +1128,7 @@ function checkReminders(){
   var items=[];
   if(state.rem.tefillin&&now.getDay()!==6)items.push({k:"tef",t:zById(z,"mish").time,title:"⬛ זמן הנחת תפילין",body:"משיכיר ב"+CITIES[state.city].name+" — "+fmt(zById(z,"mish").time)});
   if(state.rem.shema)items.push({k:"shema",t:new Date(zById(z,"shema").time-15*6e4),title:"📜 סוף זמן קריאת שמע בעוד 15 דקות",body:"סוף זמן ק״ש "+fmt(zById(z,"shema").time)});
-  if(state.rem.candle)items.push({k:"candle",t:new Date(sh.candle-30*6e4),title:"🕯️ הדלקת נרות בעוד 30 דקות",body:"שבת פרשת "+par.name+" · הדלקת נרות "+fmt(sh.candle)});
+  if(state.rem.candle)items.push({k:"candle",t:new Date(sh.candle-30*6e4),title:"🕯️ הדלקת נרות בעוד 30 דקות",body:par.title+" · הדלקת נרות "+fmt(sh.candle)});
   items.forEach(function(it){
     var key=it.k+"-"+it.t.toDateString()+"-"+fmt(it.t);
     if(now>=it.t&&now-it.t<10*6e4&&!firedRem[key]){firedRem[key]=1;
