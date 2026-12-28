@@ -370,6 +370,7 @@ ul.clean{margin:8px 0;padding-inline-start:20px;line-height:1.8}
     <button class="shortcut" data-prayer="tefillin" style="padding:22px 8px"><span class="ic">⬛</span>תפילין</button>
     <button class="shortcut" data-go="parasha" style="padding:22px 8px"><span class="ic">📖</span>פרשה ולימוד</button>
     <button class="shortcut" data-go="settings" style="padding:22px 8px"><span class="ic">⚙️</span>הגדרות</button>
+    <button class="shortcut" data-go="about" style="padding:22px 8px"><span class="ic">✨</span>מה יש כאן</button>
   </div>
   <div class="sec-head"><h2>המועדפים שלי ★</h2></div>
   <div id="favList"></div>
@@ -378,6 +379,32 @@ ul.clean{margin:8px 0;padding-inline-start:20px;line-height:1.8}
     <p class="muted" style="line-height:1.75;margin:10px 0 0">זמני תפילה, שבת, חגים, סידור ולוח עברי — חינם, בלי פרסומות, בעיצוב שמכבד את המסורת. הזמנים מחושבים לעיר שנבחרה; למנהג המקומי בדקו מול בית הכנסת.</p>
     <button class="btn goldbtn" id="shareBtn2" style="margin-top:14px">שיתוף עם חברים ↗</button>
     <button class="btn wa-btn" id="waBtn2" style="margin-top:10px">💬 שיתוף בוואטסאפ</button>
+  </div>
+</section>
+
+<!-- ===== מה יש כאן ===== -->
+<section class="screen" id="scr-about">
+  <div class="page-head"><h1>זמן יהודי 🕯️</h1><p>כל מה שצריך ליום היהודי, במקום אחד.</p></div>
+  <div class="card">
+    <h2><span class="dot"></span>מה יש כאן</h2>
+    <ul class="clean">
+      <li><b>התפילה הבאה:</b> רואים מיד מה הזמן הבא וכמה נשאר.</li>
+      <li><b>זמני היום:</b> לפי העיר שלך, בשיטת הגר״א או מגן אברהם.</li>
+      <li><b>שבת:</b> הדלקת נרות, צאת שבת, פרשה ושאלה לשולחן.</li>
+      <li><b>תפילין:</b> זמן ההנחה, סדר ההנחה והברכות, ותזכורת שמדלגת על שבת וחג.</li>
+      <li><b>תהילים:</b> כל 150 הפרקים, והתהילים של היום.</li>
+      <li><b>לוח עברי:</b> חגים, צומות ומועדים.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2><span class="dot"></span>מה מיוחד</h2>
+    <ul class="clean">
+      <li><b>חינם:</b> בלי פרסומות ובלי הרשמה.</li>
+      <li><b>שמיים חיים:</b> שמש ביום, ובלילה הירח במופע שלו.</li>
+      <li><b>בלי אינטרנט:</b> עובדת גם לא מקוון, אחרי הפתיחה הראשונה.</li>
+      <li><b>פרטיות:</b> ההגדרות נשמרות אצלך במכשיר.</li>
+      <li><b>שיתוף:</b> זמני שבת בוואטסאפ בלחיצה.</li>
+    </ul>
   </div>
 </section>
 
@@ -1187,7 +1214,7 @@ function renderTefillin(){
 function renderAll(){renderHome();renderZmanim();renderShabbat();renderCalendar();renderPrayers();renderHolidays();renderParasha();renderTefillin()}
 
 /* ---------- navigation & binding ---------- */
-var NAVMAP={home:"home",zmanim:"zmanim",prayers:"prayers",calendar:"calendar",more:"more",shabbat:"more",holidays:"more",parasha:"more",settings:"more"};
+var NAVMAP={home:"home",zmanim:"zmanim",prayers:"prayers",calendar:"calendar",more:"more",shabbat:"more",holidays:"more",parasha:"more",settings:"more",about:"more"};
 function go(name){
   document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active")});
   $("scr-"+name).classList.add("active");
