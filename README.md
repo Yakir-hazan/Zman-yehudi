@@ -57,6 +57,7 @@ npx vercel --prod
 - `index.html` — האפליקציה כולה (HTML + CSS + JS בקובץ אחד)
 - `icon-192.png`, `icon-512.png`, `icon.svg` — אייקוני PWA (נרות זהב על כחול לילה)
 - `tehillim.js` — ספר תהילים (נוסח לנינגרד, נחלת הכלל, מתוך openscriptures/morphhb)
+- `siddur-*.js` — שחרית, מנחה, ערבית וברכת המזון בנוסח אשכנז, ספרד ועדות המזרח (מתוך ייצוא ספריא; מקורות: דעת, ויקיפדיה, תורת אמת)
 - `manifest.json` — הגדרות PWA
 - `sw.js` — service worker לעבודה לא־מקוונת
 - `README.md` — הקובץ הזה

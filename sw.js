@@ -1,5 +1,5 @@
-const CACHE = "zman-yehudi-v18";
-const ASSETS = ["./", "./index.html", "./tehillim.js", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png"];
+const CACHE = "zman-yehudi-v19";
+const ASSETS = ["./", "./index.html", "./tehillim.js", "./siddur-ashkenaz.js", "./siddur-sefard.js", "./siddur-edot.js", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(ASSETS.map((a) => c.add(a)))).then(() => self.skipWaiting()));
 });
