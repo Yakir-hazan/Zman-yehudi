@@ -387,8 +387,6 @@ ul.clean{margin:8px 0;padding-inline-start:20px;line-height:1.8}
   <div class="card">
     <div class="srow"><div><b>עיר</b><span>לפי העיר מחושבים כל הזמנים</span></div><select id="citySel2"></select></div>
     <button class="btn ghost" id="geoBtn2" style="margin:10px 0 4px">📍 המיקום שלי — בחירת העיר הקרובה</button>
-    <div class="srow"><div><b>נוסח תפילה</b><span>מוצג בסידור ובתפילות</span></div>
-      <select id="nusachSel"><option>ספרד</option><option>אשכנז</option><option>עדות המזרח</option><option>תימן</option></select></div>
     <div class="srow"><div><b>שיטת חישוב</b><span>סוף זמן קריאת שמע ותפילה</span></div>
       <select id="methodSel"><option value="gra">גר״א</option><option value="mga">מגן אברהם</option></select></div>
     <div class="srow"><div><b>מצב כהה</b><span>נוח לעיניים בערב</span></div><button class="switch" id="darkSwitch" aria-label="מצב כהה"></button></div>
@@ -422,6 +420,7 @@ ul.clean{margin:8px 0;padding-inline-start:20px;line-height:1.8}
 <div class="overlay" id="readerOverlay"><div class="sheet" id="readerSheet"></div></div>
 <div class="overlay" id="dayOverlay"><div class="sheet" id="daySheet"></div></div>
 <div id="toast"></div>
+<script src="tehillim.js"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id)};
@@ -430,12 +429,12 @@ var CITIES={
  jerusalem:{name:"ירושלים",lat:31.768,lon:35.214,candle:40},
  telaviv:{name:"תל אביב",lat:32.085,lon:34.782,candle:18},
  beersheba:{name:"באר שבע",lat:31.253,lon:34.792,candle:18},
- haifa:{name:"חיפה",lat:32.794,lon:34.990,candle:18},
+ haifa:{name:"חיפה",lat:32.794,lon:34.990,candle:30},
  eilat:{name:"אילת",lat:29.558,lon:34.948,candle:18},
  ashdod:{name:"אשדוד",lat:31.804,lon:34.655,candle:18},
  ashkelon:{name:"אשקלון",lat:31.669,lon:34.574,candle:18},
  netanya:{name:"נתניה",lat:32.322,lon:34.854,candle:18},
- petah:{name:"פתח תקווה",lat:32.085,lon:34.887,candle:18},
+ petah:{name:"פתח תקווה",lat:32.085,lon:34.887,candle:40},
  rishon:{name:"ראשון לציון",lat:31.973,lon:34.792,candle:18},
  modiin:{name:"מודיעין",lat:31.900,lon:35.010,candle:18},
  rehovot:{name:"רחובות",lat:31.894,lon:34.811,candle:18},
@@ -493,7 +492,7 @@ function zmanimFor(date,cityKey,method){
   var tzeit=sunUTC(date,c.lat,c.lon,98.5,false);
   var dayMs=sunset-sunrise, shaah=dayMs/12;
   var shema,tefila;
-  if(method==="mga"){var mShaah=(tzeit-alot)/12; shema=new Date(alot.getTime()+3*mShaah); tefila=new Date(alot.getTime()+4*mShaah);}
+  if(method==="mga"){var mEnd=sunUTC(date,c.lat,c.lon,106.1,false),mShaah=(mEnd-alot)/12; shema=new Date(alot.getTime()+3*mShaah); tefila=new Date(alot.getTime()+4*mShaah);}
   else{shema=new Date(sunrise.getTime()+3*shaah); tefila=new Date(sunrise.getTime()+4*shaah);}
   function at(n){return new Date(sunrise.getTime()+n*shaah)}
   return [
@@ -543,20 +542,36 @@ var HOLIDAYS={
  "15 Shevat":"ט״ו בשבט","14 Adar":"פורים","14 Adar II":"פורים","15 Adar":"שושן פורים","15 Adar II":"שושן פורים",
  "13 Adar":"תענית אסתר","13 Adar II":"תענית אסתר","14 Nisan":"ערב פסח","15 Nisan":"פסח","21 Nisan":"שביעי של פסח",
  "18 Iyar":"ל״ג בעומר","28 Iyar":"יום ירושלים","5 Iyar":"יום העצמאות","6 Sivan":"שבועות",
- "17 Tammuz":"צום י״ז בתמוז","9 Av":"תשעה באב","15 Av":"ט״ו באב","4 Iyar":"יום הזיכרון","27 Nisan":"יום השואה"
+ "17 Tamuz":"צום י״ז בתמוז","9 Av":"תשעה באב","15 Av":"ט״ו באב","4 Iyar":"יום הזיכרון","27 Nisan":"יום השואה"
 };
 function cholHamoed(h){
   if(h.month==="Tishri"&&h.day>=16&&h.day<=21)return "סוכות";
   if(h.month==="Nisan"&&h.day>=16&&h.day<=20)return "פסח";
   return null;
 }
+/* holiday or fast on a civil date, including the Israeli postponements */
+function baseHoliday(d){var h=hebParts(d);return HOLIDAYS[h.day+" "+h.month]||null}
+function holidayShift(name,dow){ /* days to move from the nominal date */
+  if(/צום|תשעה באב/.test(name)&&dow===6)return 1;
+  if(name==="תענית אסתר"&&dow===6)return -2;
+  if(name==="יום השואה")return dow===5?-1:dow===0?1:0;
+  if(name==="יום העצמאות"||name==="יום הזיכרון"){
+    var atz=name==="יום העצמאות"?dow:(dow+1)%7; /* weekday of 5 Iyar */
+    return atz===5?-1:atz===6?-2:atz===1?1:0;
+  }
+  return 0;
+}
+function holidayOn(d){
+  for(var s=-2;s<=2;s++){var x=addDays(d,-s),n=baseHoliday(x);
+    if(n&&holidayShift(n,x.getDay())===s)return n;}
+  return null;
+}
 function eventsFor(d){
   var h=hebParts(d),ev=[],key=h.day+" "+h.month;
-  if(HOLIDAYS[key])ev.push(HOLIDAYS[key]);
+  var hol=holidayOn(d); if(hol)ev.push(hol);
   var chm=cholHamoed(h); if(chm)ev.push("חול המועד "+chm);
-  if(h.month==="Kislev"&&h.day>25)ev.push("חנוכה");
-  if(h.month==="Tevet"&&(h.day===1||h.day===2||h.day===3))ev.push("חנוכה");
-  if(h.day===1)ev.push("ראש חודש");
+  for(var i=1;i<8;i++){var x=hebParts(addDays(d,-i));if(x.month==="Kislev"&&x.day===25){ev.push("חנוכה");break}}
+  if(h.day===1&&h.month!=="Tishri")ev.push("ראש חודש");
   if(h.day===30)ev.push("ראש חודש");
   if(d.getDay()===6)ev.push("שבת");
   /* omer: 16 Nisan .. 5 Sivan */
@@ -571,8 +586,9 @@ function omerDay(d){
 }
 function nextHoliday(from){
   var major=["15 Shevat","14 Adar II","14 Adar","15 Nisan","5 Iyar","6 Sivan","1 Tishri","10 Tishri","15 Tishri","22 Tishri","25 Kislev"];
-  for(var i=0;i<400;i++){var d=addDays(from,i),h=hebParts(d),k=h.day+" "+h.month;
-    if(major.indexOf(k)>-1)return{date:d,name:HOLIDAYS[k],days:i};}
+  var names=major.map(function(k){return HOLIDAYS[k]});
+  for(var i=0;i<400;i++){var d=addDays(from,i),n=holidayOn(d);
+    if(n&&names.indexOf(n)>-1)return{date:d,name:n,days:i};}
   return null;
 }
 function upcomingShabbat(now){
@@ -590,15 +606,116 @@ function upcomingShabbat(now){
 /* ---------- parasha ---------- */
 var PARASHOT=["בראשית","נח","לך לך","וירא","חיי שרה","תולדות","ויצא","וישלח","וישב","מקץ","ויגש","ויחי","שמות","וארא","בא","בשלח","יתרו","משפטים","תרומה","תצוה","כי תשא","ויקהל","פקודי","ויקרא","צו","שמיני","תזריע","מצורע","אחרי מות","קדושים","אמור","בהר","בחוקותי","במדבר","נשא","בהעלותך","שלח","קרח","חוקת","בלק","פינחס","מטות","מסעי","דברים","ואתחנן","עקב","ראה","שופטים","כי תצא","כי תבוא","נצבים","וילך","האזינו","וזאת הברכה"];
 var PARASHA_SUM={
- "ויחי":"יעקב מברך את בניו ואת נכדיו אפרים ומנשה, ומבקש להיקבר במערת המכפלה. סיום ספר בראשית — משפחה אחת שהפכה לעם.",
- "שמות":"עם ישראל משתעבד במצרים, משה נולד וגדל בבית פרעה, בורח למדין, ומקבל בסנה הבוער את השליחות הגדולה: להוציא את ישראל לחירות.",
- "וארא":"משה ואהרן מתייצבים לפני פרעה, ומתחילות מכות מצרים — דם, צפרדע, כינים, ערוב, דבר, שחין וברד. פרעה מכביד את לבו שוב ושוב.",
- "בא":"שלוש המכות האחרונות — ארבה, חושך ומכת בכורות. עם ישראל מקריב את קרבן הפסח ויוצא ממצרים בליל שימורים.",
- "בשלח":"קריעת ים סוף ושירת הים, מן מהשמים, מים מן הסלע, ומלחמת עמלק ברפידים.",
- "יתרו":"יתרו מייעץ למשה על מערכת המשפט, ועם ישראל מקבל את עשרת הדברות במעמד הר סיני.",
- "משפטים":"דיני נזיקין, צדקה, שבת ושמיטה — התורה יורדת מההר אל חיי היום־יום.",
- "תרומה":"הציווי על בניית המשכן: ארון, שולחן, מנורה וכלים — ״ועשו לי מקדש ושכנתי בתוכם״.",
- "ויגש":"יהודה ניגש אל יוסף ומציע את עצמו לעבד במקום בנימין. יוסף מתגלה לאחיו: ״אני יוסף״, והמשפחה יורדת למצרים."
+"בראשית": "בריאת העולם בשישה ימים והשבת, אדם וחוה בגן עדן, קין והבל והדורות עד נח.",
+"נח": "המבול והתיבה, הקשת כאות ברית, ומגדל בבל.",
+"לך לך": "אברם יוצא אל הארץ, ברית בין הבתרים, לידת ישמעאל וברית המילה.",
+"וירא": "ביקור המלאכים, הפיכת סדום, לידת יצחק ועקדת יצחק.",
+"חיי שרה": "קבורת שרה במערת המכפלה, ואליעזר מוצא את רבקה ליד הבאר.",
+"תולדות": "לידת עשו ויעקב, בארות יצחק וברכות האב.",
+"ויצא": "חלום הסולם, יעקב אצל לבן, לאה ורחל ולידת השבטים.",
+"וישלח": "המאבק עם המלאך, הפגישה עם עשו ומות רחל.",
+"וישב": "חלומות יוסף, מכירתו על ידי אחיו ומאסרו במצרים.",
+"מקץ": "חלומות פרעה, עליית יוסף לגדולה ופגישתו עם אחיו.",
+"ויגש": "יהודה ניגש אל יוסף ומציע את עצמו לעבד במקום בנימין. יוסף מתגלה לאחיו: ״אני יוסף״, והמשפחה יורדת למצרים.",
+"ויחי": "יעקב מברך את בניו ואת נכדיו אפרים ומנשה, ומבקש להיקבר במערת המכפלה. סיום ספר בראשית — משפחה אחת שהפכה לעם.",
+"שמות": "עם ישראל משתעבד במצרים, משה נולד וגדל בבית פרעה, בורח למדין, ומקבל בסנה הבוער את השליחות הגדולה: להוציא את ישראל לחירות.",
+"וארא": "משה ואהרן מתייצבים לפני פרעה, ומתחילות מכות מצרים — דם, צפרדע, כינים, ערוב, דבר, שחין וברד. פרעה מכביד את לבו שוב ושוב.",
+"בא": "שלוש המכות האחרונות — ארבה, חושך ומכת בכורות. עם ישראל מקריב את קרבן הפסח ויוצא ממצרים בליל שימורים.",
+"בשלח": "קריעת ים סוף ושירת הים, מן מהשמים, מים מן הסלע, ומלחמת עמלק ברפידים.",
+"יתרו": "יתרו מייעץ למשה על מערכת המשפט, ועם ישראל מקבל את עשרת הדברות במעמד הר סיני.",
+"משפטים": "דיני נזיקין, צדקה, שבת ושמיטה — התורה יורדת מההר אל חיי היום־יום.",
+"תרומה": "הציווי על בניית המשכן: ארון, שולחן, מנורה וכלים — ״ועשו לי מקדש ושכנתי בתוכם״.",
+"תצוה": "שמן המאור, בגדי הכהונה וימי המילואים.",
+"כי תשא": "מחצית השקל, חטא העגל והלוחות השניים.",
+"ויקהל": "הקהלת העם, שמירת השבת ובניית המשכן.",
+"פקודי": "סיכום תרומות המשכן והקמתו.",
+"ויקרא": "פתיחת דיני הקרבנות.",
+"צו": "עבודת הכהנים וקרבנות, וימי המילואים.",
+"שמיני": "היום השמיני למשכן, מות נדב ואביהוא ודיני הכשרות.",
+"תזריע": "דיני יולדת ונגעי צרעת.",
+"מצורע": "טהרת המצורע ונגעי הבית.",
+"אחרי מות": "עבודת יום הכיפורים ואיסורי עריות.",
+"קדושים": "מצוות רבות של קדושה, ובהן ״ואהבת לרעך כמוך״.",
+"אמור": "דיני הכהנים ומועדי השנה.",
+"בהר": "שנת השמיטה והיובל.",
+"בחוקותי": "ברכות ותוכחה, וסיום ספר ויקרא.",
+"במדבר": "מניין בני ישראל וסדר המחנה סביב המשכן.",
+"נשא": "תפקידי הלויים, נזיר, ברכת כהנים וקרבנות הנשיאים.",
+"בהעלותך": "הדלקת המנורה, פסח שני, התלונות במדבר ומשה ומרים.",
+"שלח": "שליחת המרגלים והגזרה על דור המדבר, ומצוות ציצית.",
+"קרח": "מחלוקת קרח ועדתו ופריחת מטה אהרן.",
+"חוקת": "פרה אדומה, מות מרים ואהרן, מי מריבה ונחש הנחושת.",
+"בלק": "בלק שוכר את בלעם לקלל, והקללה הופכת לברכה.",
+"פינחס": "מניין חדש, בנות צלפחד, מינוי יהושע וקרבנות המועדים.",
+"מטות": "דיני נדרים, מלחמת מדין ונחלות בני גד וראובן.",
+"מסעי": "מסעות ישראל במדבר, גבולות הארץ וערי מקלט.",
+"דברים": "משה פותח בנאומיו ומזכיר את קורות הדרך.",
+"ואתחנן": "תחינת משה, עשרת הדברות ו״שמע ישראל״.",
+"עקב": "שכר שמירת המצוות, ברכת המזון ושבח הארץ.",
+"ראה": "הברכה והקללה, כשרות, צדקה ושלושת הרגלים.",
+"שופטים": "שופטים, מלך ונביא, ו״צדק צדק תרדוף״.",
+"כי תצא": "מצוות רבות בין אדם לחברו, ובהן השבת אבדה.",
+"כי תבוא": "הבאת ביכורים, הברית בארץ והתוכחה.",
+"נצבים": "כולם ניצבים לברית, והקריאה לתשובה ולבחור בחיים.",
+"וילך": "משה מעביר את ההנהגה ליהושע, ומצוות כתיבת התורה.",
+"האזינו": "שירת האזינו, שירו האחרון של משה.",
+"וזאת הברכה": "ברכות משה לשבטים ופטירתו, וסיום התורה."
+};
+var PARASHA_Q={
+"בראשית": "מה הייתם רוצים להוסיף לעולם השבוע?",
+"נח": "מתי היה צריך להיות שונה מהסביבה כדי לעשות את הדבר הנכון?",
+"לך לך": "איזה צעד חדש מפחיד אתכם וגם מושך אתכם?",
+"וירא": "את מי אפשר להזמין ולארח השבוע?",
+"חיי שרה": "איזה מעשה קטן של חסד ראיתם לאחרונה?",
+"תולדות": "במה כל אחד בבית שונה, ומה טוב בזה?",
+"ויצא": "מה עוזר לכם להתמיד כשמשהו לוקח הרבה זמן?",
+"וישלח": "עם מי כדאי להשלים?",
+"וישב": "איך מדברים על קנאה בלי לפגוע?",
+"מקץ": "מתי משהו קשה התברר בסוף כהזדמנות?",
+"ויגש": "על מי אתם מוכנים לקחת אחריות?",
+"ויחי": "איזו ברכה הייתם נותנים זה לזה?",
+"שמות": "מתי ראיתם מישהו שלא עמד מהצד?",
+"וארא": "מה קשה לכם לשנות גם כשברור שצריך?",
+"בא": "איזה זיכרון משפחתי חשוב להעביר הלאה?",
+"בשלח": "על מה מתחשק לכם לשיר תודה?",
+"יתרו": "מאיזו עצה של אדם אחר הרווחתם?",
+"משפטים": "איזה כלל בבית שומר על כולם?",
+"תרומה": "מה אתם יכולים לתרום מעצמכם?",
+"תצוה": "מה מוסיף אור בבית שלכם?",
+"כי תשא": "איך מתקנים אחרי טעות?",
+"ויקהל": "מה עושים ביחד טוב יותר מלבד?",
+"פקודי": "איזו משימה סיימתם ואתם גאים בה?",
+"ויקרא": "על מה הייתם מוותרים בשביל מישהו אחר?",
+"צו": "איזו פעולה קטנה וקבועה חשובה לכם?",
+"שמיני": "מתי כדאי לעצור לפני שפועלים?",
+"תזריע": "איך מילים יכולות להרחיק או לקרב?",
+"מצורע": "איך מקבלים בחזרה מישהו שהיה בחוץ?",
+"אחרי מות": "ממה הייתם רוצים להתחיל דף חדש?",
+"קדושים": "איך ״ואהבת לרעך״ נראה ביום רגיל?",
+"אמור": "איזה חג אתם הכי אוהבים ולמה?",
+"בהר": "אם הייתה לכם שנת מנוחה, מה הייתם עושים?",
+"בחוקותי": "על איזו ברכה בחייכם לא חשבתם לאחרונה?",
+"במדבר": "מה המקום המיוחד של כל אחד בבית?",
+"נשא": "איזו ברכה הייתם רוצים לשמוע?",
+"בהעלותך": "למי אפשר לתת הזדמנות שנייה?",
+"שלח": "איך בוחרים לראות את הטוב?",
+"קרח": "איך חולקים בלי לריב?",
+"חוקת": "מה עוזר לכם להירגע כשכועסים?",
+"בלק": "איזה דבר רע הפך אצלכם לטוב?",
+"פינחס": "מתי כדאי לבקש בנימוס את מה שמגיע לכם?",
+"מטות": "איזו הבטחה חשוב לכם לקיים?",
+"מסעי": "מה התחנות החשובות בסיפור המשפחה?",
+"דברים": "מה למדתם מהדרך שעברתם השנה?",
+"ואתחנן": "מה חשוב לכם ללמד את מי שאחריכם?",
+"עקב": "על מה אמרתם תודה היום?",
+"ראה": "איזו בחירה טובה עשיתם השבוע?",
+"שופטים": "איך מחליטים בהוגנות כשיש מחלוקת?",
+"כי תצא": "מה מצאתם או איבדתם, ומה קרה אז?",
+"כי תבוא": "מה ה״ביכורים״ שלכם, הדבר הראשון שהצלחתם בו?",
+"נצבים": "איך כל אחד בבית חלק מהיחד?",
+"וילך": "מה נותן לכם אומץ להתחיל תפקיד חדש?",
+"האזינו": "איזה שיר מזכיר לכם את הבית?",
+"וזאת הברכה": "מה אתם רוצים להתחיל מחדש?"
 };
 /* weekly reading in Israel, one entry per shabbat from 18.10.2025 to 2060 (generated with @hebcal/core).
    0-9A-Za-q = index in PARASHOT, "+x" = double parasha starting at x, r-w = holiday shabbat */
@@ -619,18 +736,29 @@ function parashaFor(saturday){
 }
 
 /* ---------- daf yomi & tehillim ---------- */
-var MASECHTOT=[["ברכות",64],["שבת",157],["עירובין",105],["פסחים",121],["שקלים",22],["יומא",88],["סוכה",56],["ביצה",40],["ראש השנה",35],["תענית",31],["מגילה",32],["מועד קטן",29],["חגיגה",27],["יבמות",122],["כתובות",112],["נדרים",91],["נזיר",66],["סוטה",49],["גיטין",90],["קידושין",82],["בבא קמא",119],["בבא מציעא",119],["בבא בתרא",176],["סנהדרין",113],["מכות",24],["שבועות",49],["עבודה זרה",76],["הוריות",14],["זבחים",120],["מנחות",110],["חולין",142],["בכורות",61],["ערכין",34],["תמורה",34],["כריתות",28],["מעילה",22],["נידה",73]];
+var MASECHTOT=[["ברכות",64],["שבת",157],["עירובין",105],["פסחים",121],["שקלים",22],["יומא",88],["סוכה",56],["ביצה",40],["ראש השנה",35],["תענית",31],["מגילה",32],["מועד קטן",29],["חגיגה",27],["יבמות",122],["כתובות",112],["נדרים",91],["נזיר",66],["סוטה",49],["גיטין",90],["קידושין",82],["בבא קמא",119],["בבא מציעא",119],["בבא בתרא",176],["סנהדרין",113],["מכות",24],["שבועות",49],["עבודה זרה",76],["הוריות",14],["זבחים",120],["מנחות",110],["חולין",142],["בכורות",61],["ערכין",34],["תמורה",34],["כריתות",28],["מעילה",37],["נידה",73]];
 function dafYomi(d){
-  var start=new Date(2020,0,5);
-  var days=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-start)/864e5);
+  var days=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2020,0,5))/864e5);
   var total=0; MASECHTOT.forEach(function(m){total+=m[1]-1});
   var pos=((days%total)+total)%total;
   for(var i=0;i<MASECHTOT.length;i++){var len=MASECHTOT[i][1]-1;
-    if(pos<len)return{name:MASECHTOT[i][0],page:pos+2}; pos-=len;}
+    if(pos<len){var name=MASECHTOT[i][0],page=pos+2;
+      if(name==="מעילה"&&page>22)name=page<26?"קינים":page<34?"תמיד":"מידות";
+      return{name:name,page:page};} pos-=len;}
   return{name:"ברכות",page:2};
 }
-var TEHILLIM_DAY=[[1,9],[10,17],[18,22],[23,28],[29,34],[35,38],[39,43],[44,48],[49,54],[55,59],[60,65],[66,68],[69,71],[72,76],[77,78],[79,82],[83,87],[88,89],[90,96],[97,103],[104,105],[106,107],[108,112],[113,118],[119,119],[120,134],[135,139],[140,144],[145,150]];
-function tehillimToday(d){var h=hebParts(d);var r=TEHILLIM_DAY[Math.min(h.day,29)-1];return r[0]===r[1]?"פרק "+r[0]:"פרקים "+r[0]+"–"+r[1]}
+var TEHILLIM_DAY=[[1,9],[10,17],[18,22],[23,28],[29,34],[35,38],[39,43],[44,48],[49,54],[55,59],[60,65],[66,68],[69,71],[72,76],[77,78],[79,82],[83,87],[88,89],[90,96],[97,103],[104,105],[106,107],[108,112],[113,118],[119,119],[119,119],[120,134],[135,139],[140,144],[145,150]];
+/* returns [from,to,firstVerseIndex,endVerseIndex] for today's portion */
+function tehillimRange(d){
+  var h=hebParts(d),r=TEHILLIM_DAY[h.day-1];
+  if(h.day===25)return[119,119,0,96];
+  if(h.day===26)return[119,119,96,176];
+  if(h.day===29&&hebParts(addDays(d,1)).day===1)return[140,150];
+  return r;
+}
+function tehillimToday(d){var r=tehillimRange(d);
+  if(r[0]===119&&r[1]===119)return "פרק 119 · "+(r[2]?"חלק ב׳":"חלק א׳");
+  return "פרקים "+r[0]+"–"+r[1]}
 </script>
 <script>
 var PRAYERS=[
@@ -696,7 +824,7 @@ var PRAYERS=[
  "<span class='rubric'>שהכל (מים, בשר, גבינה)</span> — בָּרוּךְ אַתָּה ה׳ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, שֶׁהַכֹּל נִהְיָה בִּדְבָרוֹ.",
  "<span class='rubric'>בורא נפשות (אחרי מים, ירקות ועוד)</span> — בָּרוּךְ אַתָּה ה׳ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, בּוֹרֵא נְפָשׁוֹת רַבּוֹת וְחֶסְרוֹנָן, עַל כָּל מַה שֶּׁבָּרָאתָ לְהַחֲיוֹת בָּהֶם נֶפֶשׁ כָּל חָי. בָּרוּךְ חֵי הָעוֹלָמִים.",
  "<span class='rubric'>על המחיה (אחרי מזונות)</span> — בָּרוּךְ אַתָּה ה׳ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, עַל הַמִּחְיָה וְעַל הַכַּלְכָּלָה, וְעַל תְּנוּבַת הַשָּׂדֶה, וְעַל אֶרֶץ חֶמְדָּה טוֹבָה וּרְחָבָה שֶׁרָצִיתָ וְהִנְחַלְתָּ לַאֲבוֹתֵינוּ לֶאֱכֹל מִפִּרְיָהּ וְלִשְׂבּוֹעַ מִטּוּבָהּ. רַחֵם ה׳ אֱלֹהֵינוּ עַל יִשְׂרָאֵל עַמֶּךָ וְעַל יְרוּשָׁלַיִם עִירֶךָ, וּבְנֵה יְרוּשָׁלַיִם עִיר הַקֹּדֶשׁ בִּמְהֵרָה בְיָמֵינוּ. כִּי אַתָּה ה׳ טוֹב וּמֵטִיב לַכֹּל, וְנוֹדֶה לְךָ עַל הָאָרֶץ וְעַל הַמִּחְיָה. בָּרוּךְ אַתָּה ה׳, עַל הָאָרֶץ וְעַל הַמִּחְיָה."]},
-{id:"tehillim",icon:"🎵",name:"תהילים",sub:"פרקים א׳, כ״ג וקכ״א",text:[
+{id:"tehillim",icon:"🎵",name:"תהילים",sub:"כל 150 הפרקים · התהילים היומי",text:[
  "<span class='rubric'>פרק א׳</span> — אַשְׁרֵי הָאִישׁ אֲשֶׁר לֹא הָלַךְ בַּעֲצַת רְשָׁעִים וּבְדֶרֶךְ חַטָּאִים לֹא עָמָד וּבְמוֹשַׁב לֵצִים לֹא יָשָׁב. כִּי אִם בְּתוֹרַת ה׳ חֶפְצוֹ וּבְתוֹרָתוֹ יֶהְגֶּה יוֹמָם וָלָיְלָה. וְהָיָה כְּעֵץ שָׁתוּל עַל פַּלְגֵי מָיִם אֲשֶׁר פִּרְיוֹ יִתֵּן בְּעִתּוֹ וְעָלֵהוּ לֹא יִבּוֹל וְכֹל אֲשֶׁר יַעֲשֶׂה יַצְלִיחַ. לֹא כֵן הָרְשָׁעִים, כִּי אִם כַּמֹּץ אֲשֶׁר תִּדְּפֶנּוּ רוּחַ. עַל כֵּן לֹא יָקֻמוּ רְשָׁעִים בַּמִּשְׁפָּט וְחַטָּאִים בַּעֲדַת צַדִּיקִים. כִּי יוֹדֵעַ ה׳ דֶּרֶךְ צַדִּיקִים, וְדֶרֶךְ רְשָׁעִים תֹּאבֵד.",
  "<span class='rubric'>פרק כ״ג</span> — מִזְמוֹר לְדָוִד: ה׳ רֹעִי לֹא אֶחְסָר. בִּנְאוֹת דֶּשֶׁא יַרְבִּיצֵנִי, עַל מֵי מְנֻחוֹת יְנַהֲלֵנִי. נַפְשִׁי יְשׁוֹבֵב, יַנְחֵנִי בְמַעְגְּלֵי צֶדֶק לְמַעַן שְׁמוֹ. גַּם כִּי אֵלֵךְ בְּגֵיא צַלְמָוֶת לֹא אִירָא רָע, כִּי אַתָּה עִמָּדִי, שִׁבְטְךָ וּמִשְׁעַנְתֶּךָ הֵמָּה יְנַחֲמֻנִי.",
  "תַּעֲרֹךְ לְפָנַי שֻׁלְחָן נֶגֶד צֹרְרָי, דִּשַּׁנְתָּ בַשֶּׁמֶן רֹאשִׁי, כּוֹסִי רְוָיָה. אַךְ טוֹב וָחֶסֶד יִרְדְּפוּנִי כָּל יְמֵי חַיָּי, וְשַׁבְתִּי בְּבֵית ה׳ לְאֹרֶךְ יָמִים.",
@@ -893,7 +1021,7 @@ function renderZmanim(){
   $("zmanimList").innerHTML=z.map(function(zz){return zrow(zz,now)}).join("");
   $("methodNote").innerHTML=state.method==="gra"
     ?"שיטת הגר״א: היום נמדד מהנץ החמה עד השקיעה, ושעה זמנית היא אחד חלקי 12 ממנו. סוף זמן קריאת שמע — 3 שעות זמניות אחרי הנץ."
-    :"שיטת מגן אברהם: היום נמדד מעלות השחר עד צאת הכוכבים, ולכן סוף זמן קריאת שמע מוקדם יותר. רבים מחמירים כשיטה זו בבוקר.";
+    :"שיטת מגן אברהם: היום נמדד מעלות השחר עד צאת הכוכבים המאוחר (16.1° בשני הקצוות), ולכן סוף זמן קריאת שמע מוקדם יותר. רבים מחמירים כשיטה זו בבוקר.";
   document.querySelectorAll("#methodChips .chip").forEach(function(c){c.classList.toggle("on",c.dataset.method===state.method)});
   $("methodSel").value=state.method;
 }
@@ -908,7 +1036,7 @@ function renderShabbat(){
   var ids=["alot","sunrise","shema","chatzot","minchaK","sunset","tzeit"];
   $("shabbatZmanim").innerHTML=ids.map(function(id){return zrow(zById(sh.satZmanim,id),null)}).join("")+
     "<div class='zrow'><div class='zn'><span class='ic'>🕯️</span><div>הדלקת נרות<div class='small muted' style='font-weight:400'>"+DAYS[sh.fri.getDay()]+" · "+CITIES[state.city].candle+" דקות לפני השקיעה</div></div></div><div class='zt'>"+fmt(sh.candle)+"</div></div>";
-  $("shabbatParashaCard").innerHTML="<h2><span class='dot'></span>"+par.title+"</h2><p style='line-height:1.8;margin:10px 0 0'>"+esc(par.summary)+"</p><button class='btn ghost' data-go='parasha' style='margin-top:12px'>תקציר, דבר תורה ולימוד יומי</button>";
+  $("shabbatParashaCard").innerHTML="<h2><span class='dot'></span>"+par.title+"</h2><p style='line-height:1.8;margin:10px 0 0'>"+esc(par.summary)+"</p><button class='btn ghost' data-go='parasha' style='margin-top:12px'>תקציר, שאלה לשבת ולימוד יומי</button>";
   bindGo($("shabbatParashaCard"));
 }
 function renderCalendar(){
@@ -947,7 +1075,7 @@ function openDay(date){
 }
 function renderPrayers(){
   $("prayerList").innerHTML=PRAYERS.map(function(p){
-    return "<button class='prow' data-prayer='"+p.id+"'><span class='ic'>"+p.icon+"</span><span style='flex:1'><b>"+p.name+"</b><span>"+p.sub+" · נוסח "+state.nusach+"</span></span>"+
+    return "<button class='prow' data-prayer='"+p.id+"'><span class='ic'>"+p.icon+"</span><span style='flex:1'><b>"+p.name+"</b><span>"+p.sub+"</span></span>"+
     (state.favs[p.id]?"<span class='fav'>★</span>":"")+"<span class='arr'>‹</span></button>"}).join("");
   bindPrayers($("prayerList"));
   var favs=PRAYERS.filter(function(p){return state.favs[p.id]});
@@ -956,27 +1084,41 @@ function renderPrayers(){
     :"<div class='card'><p class='muted' style='margin:0;line-height:1.7'>עוד אין מועדפים. פתחו תפילה ולחצו על ★ כדי לשמור אותה כאן.</p></div>";
   bindPrayers($("favList"));
 }
+var readerKey=null;
+function tehillimHtml(sel){
+  var r=sel==="today"?tehillimRange(new Date()):[+sel,+sel],out="";
+  for(var c=r[0];c<=r[1];c++){var v=PSALMS[c-1];if(r.length>2)v=v.slice(r[2],r[3]);
+    out+="<p><b>פרק "+c+"</b><br>"+v.join(" ")+"</p>";}
+  return out;
+}
 function openPrayer(id){
   var p=null;PRAYERS.forEach(function(x){if(x.id===id)p=x});if(!p)return;
+  var isTeh=p.id==="tehillim"&&typeof PSALMS!=="undefined",picker="";
+  readerKey=p.id;
+  if(isTeh){picker="<select id='rPsalm' aria-label='בחירת פרק' style='margin-bottom:12px;width:100%'><option value='today'>התהילים של היום · "+tehillimToday(new Date())+"</option>";
+    for(var n=1;n<=150;n++)picker+="<option value='"+n+"'>פרק "+n+"</option>";picker+="</select>";}
   $("readerSheet").innerHTML="<div class='grab'></div>"+
    "<div class='reader-head'><h2>"+p.icon+" "+p.name+"</h2>"+
    "<button class='rbtn' id='rMinus' aria-label='הקטנת גופן'>א−</button><button class='rbtn' id='rPlus' aria-label='הגדלת גופן'>א+</button>"+
    "<button class='rbtn"+(state.favs[p.id]?" on":"")+"' id='rFav' aria-label='מועדף'>★</button>"+
    "<button class='rbtn' data-close='reader' aria-label='סגירה'>✕</button></div>"+
-   "<p class='muted small' style='margin:0 0 12px'>"+p.sub+" · נוסח "+state.nusach+(state.bookmark[p.id]?" · 📌 סומן מקום אחרון":"")+"</p>"+
-   "<div class='prayer-text' id='rText' style='font-size:"+state.font+"rem'>"+p.text.map(function(t){return "<p>"+t+"</p>"}).join("")+"</div>"+
-   "<div style='display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px'>"+
+   "<p class='muted small' style='margin:0 0 12px'>"+p.sub+(typeof state.bookmark[p.id]==="number"?" · 📌 ממשיכים מהמקום שסומן":"")+"</p>"+picker+
+   "<div class='prayer-text' id='rText' style='font-size:"+state.font+"rem'>"+(isTeh?tehillimHtml("today"):p.text.map(function(t){return "<p>"+t+"</p>"}).join(""))+"</div>"+
+   "<div style='display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;position:sticky;bottom:calc(-1 * calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))));margin-bottom:calc(-1 * calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))));background:var(--bg);padding:10px 0 calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))'>"+
    "<button class='btn ghost' id='rBookmark'>📌 סימון מקום</button>"+
    "<button class='btn ghost' id='rCopy'>העתקת הטקסט</button></div>";
   $("readerOverlay").classList.add("open");bindClose($("readerSheet"));
-  $("readerSheet").scrollTop=0;
+  var sheet=$("readerSheet");
+  function restore(){var m=state.bookmark[readerKey];sheet.scrollTop=typeof m==="number"?m*sheet.scrollHeight:0}
+  restore();
+  if(isTeh)$("rPsalm").onchange=function(){readerKey=this.value==="today"?p.id:p.id+":"+this.value;$("rText").innerHTML=tehillimHtml(this.value);restore()};
   $("rPlus").onclick=function(){state.font=Math.min(1.9,state.font+0.12);$("rText").style.fontSize=state.font+"rem";syncFontLbl();saveSettings()};
   $("rMinus").onclick=function(){state.font=Math.max(1,state.font-0.12);$("rText").style.fontSize=state.font+"rem";syncFontLbl();saveSettings()};
   $("rFav").onclick=function(){state.favs[p.id]=!state.favs[p.id];this.classList.toggle("on",!!state.favs[p.id]);
     saveSettings();toast(state.favs[p.id]?"נוסף למועדפים ★":"הוסר מהמועדפים");renderPrayers();};
-  $("rBookmark").onclick=function(){state.bookmark[p.id]=true;saveSettings();toast("המקום סומן 📌 נמשיך מכאן בפעם הבאה");openPrayer(id);};
+  $("rBookmark").onclick=function(){state.bookmark[readerKey]=sheet.scrollTop/sheet.scrollHeight;saveSettings();toast("המקום סומן 📌 נמשיך מכאן בפעם הבאה");};
   $("rCopy").onclick=function(){
-    var txt=p.name+"\n\n"+p.text.map(function(t){return t.replace(/<[^>]+>/g,"")}).join("\n\n");
+    var txt=p.name+"\n\n"+Array.prototype.map.call($("rText").querySelectorAll("p"),function(e){return e.innerText}).join("\n\n");
     if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){toast("הטקסט הועתק")},function(){toast("לא הצלחנו להעתיק")});
     else toast("העתקה לא נתמכת בדפדפן זה");};
 }
@@ -985,7 +1127,7 @@ function renderHolidays(){
   $("holidayList").innerHTML=HOLIDAY_CARDS.map(function(h){
     var found=null;
     for(var i=0;i<420&&!found;i++){var d=addDays(now,i),hp=hebParts(d),k=hp.day+" "+hp.month;
-      if(k===h.key||k===h.alt)found={date:d,days:i};}
+      if(h.name==="יום העצמאות"?holidayOn(d)===h.name:(k===h.key||k===h.alt))found={date:d,days:i};}
     var z=found?zmanimFor(found.date):null;
     var times="";
     if(found&&["ראש השנה","יום הכיפורים","סוכות","שמחת תורה","פסח","שבועות"].indexOf(h.name)>-1){
@@ -1010,7 +1152,7 @@ function renderParasha(){
    "<div class='card'><h2><span class='dot'></span>נקודות מרכזיות</h2><ul class='clean'>"+
    "<li>קריאת התורה בשבת בבוקר, והפטרה מהנביאים.</li><li>מנהג: לקרוא את הפרשה שנים מקרא ואחד תרגום במהלך השבוע.</li>"+
    "<li>בשני וחמישי קוראים את תחילת הפרשה הבאה.</li></ul></div>"+
-   "<div class='card'><h2><span class='dot'></span>דבר תורה קצר</h2><p style='line-height:1.85;margin:10px 0 0'>כל פרשה היא הזדמנות לעצור רגע בתוך השבוע ולשאול: מה הפסוק האחד שאני לוקח איתי הביתה? לפעמים מילה אחת מהפרשה מלווה אותנו כל השבוע — ומשנה אותו.</p></div>"+
+   (PARASHA_Q[par.name.split("־")[0]]?"<div class='card'><h2><span class='dot'></span>שאלה לשולחן שבת</h2><p style='line-height:1.85;margin:10px 0 0'>"+PARASHA_Q[par.name.split("־")[0]]+"</p></div>":"")+
    "<div class='grid2'>"+
    "<div class='mini' style='padding:18px 10px'><div class='l'>📚 דף יומי</div><div class='t' style='font-size:1.15rem;direction:rtl'>"+daf.name+" "+daf.page+"</div></div>"+
    "<div class='mini' style='padding:18px 10px'><div class='l'>🎵 תהילים יומי</div><div class='t' style='font-size:1.15rem;direction:rtl'>"+tehillimToday(now)+"</div></div></div>"+
@@ -1064,7 +1206,6 @@ bindGo(document);bindPrayers(document);
 function fillCities(sel){sel.innerHTML=Object.keys(CITIES).map(function(k){
   return "<option value='"+k+"'"+(k===state.city?" selected":"")+">📍 "+CITIES[k].name+"</option>"}).join("")}
 fillCities($("citySel"));fillCities($("citySel2"));
-$("nusachSel").value=state.nusach;
 $("methodSel").value=state.method;
 document.body.classList.toggle("dark",!!state.dark);
 $("darkSwitch").classList.toggle("on",!!state.dark);
@@ -1072,7 +1213,6 @@ document.querySelectorAll("[data-rem]").forEach(function(sw){sw.classList.toggle
 function setCity(k){state.city=k;saveSettings();$("citySel").value=k;$("citySel2").value=k;renderAll();toast("הזמנים חושבו ל"+CITIES[k].name)}
 $("citySel").onchange=function(){setCity(this.value)};
 $("citySel2").onchange=function(){setCity(this.value)};
-$("nusachSel").onchange=function(){state.nusach=this.value;saveSettings();renderPrayers();toast("הנוסח שונה ל"+state.nusach)};
 function setMethod(m){state.method=m;saveSettings();renderAll()}
 $("methodSel").onchange=function(){setMethod(this.value)};
 document.querySelectorAll("#methodChips .chip").forEach(function(c){c.onclick=function(){setMethod(c.dataset.method)}});
@@ -1117,7 +1257,7 @@ function downloadICS(){
   ev("צאת שבת · הבדלה",sh.havdalah,0);
   if(state.rem.shema){var z=zmanimFor(addDays(now,1));ev("סוף זמן קריאת שמע",zById(z,"shema").time,15);}
   if(state.rem.tefillin){for(var i=1;i<=7;i++){var dd=addDays(now,i);if(!tefillinBlock(dd))ev("הנחת תפילין · משיכיר",zById(zmanimFor(dd),"mish").time,0);}}
-  if(state.rem.holiday){var nh=nextHoliday(now);if(nh)ev(nh.name,addDays(nh.date,-1),0);}
+  if(state.rem.holiday){var nh=nextHoliday(now);if(nh){var eve=addDays(nh.date,-1);eve.setHours(10);ev("מחר: "+nh.name,eve,0);}}
   var ics="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Zman Yehudi//HE\r\n"+evs.join("\r\n")+"\r\nEND:VCALENDAR";
   var a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
@@ -1143,6 +1283,8 @@ function checkReminders(){
   if(state.rem.tefillin&&!tefillinBlock(now))items.push({k:"tef",t:zById(z,"mish").time,title:"⬛ זמן הנחת תפילין",body:"משיכיר ב"+CITIES[state.city].name+" — "+fmt(zById(z,"mish").time)});
   if(state.rem.shema)items.push({k:"shema",t:new Date(zById(z,"shema").time-15*6e4),title:"📜 סוף זמן קריאת שמע בעוד 15 דקות",body:"סוף זמן ק״ש "+fmt(zById(z,"shema").time)});
   if(state.rem.candle)items.push({k:"candle",t:new Date(sh.candle-30*6e4),title:"🕯️ הדלקת נרות בעוד 30 דקות",body:par.title+" · הדלקת נרות "+fmt(sh.candle)});
+  var tm=addDays(now,1),hn=holidayOn(tm);
+  if(state.rem.holiday&&hn)items.push({k:"hol",t:new Date(now.getFullYear(),now.getMonth(),now.getDate(),10),title:"🗓️ מחר: "+hn,body:hebDate(tm)});
   items.forEach(function(it){
     var key=it.k+"-"+it.t.toDateString()+"-"+fmt(it.t);
     if(now>=it.t&&now-it.t<10*6e4&&!firedRem[key]){firedRem[key]=1;
@@ -1171,8 +1313,10 @@ var gb2=$("geoBtn2"); if(gb2)gb2.onclick=useMyLocation;
 
 syncFontLbl();
 renderAll();
+var renderedDay=new Date().toDateString();
 setInterval(function(){
   var now=new Date(),np=nextPrayer(now);
+  if(now.toDateString()!==renderedDay){renderedDay=now.toDateString();renderAll();}
   $("nextName").textContent=np.name;$("nextTime").textContent=fmt(np.time);$("nextCount").textContent=dur(np.time-now);
   var sh=upcomingShabbat(now);
   if($("scr-shabbat").classList.contains("active"))renderShabbat();
