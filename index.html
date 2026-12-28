@@ -62,11 +62,12 @@ select.pill option{color:#111D34}
 /* day / night sky */
 .hero{transition:background 1.2s ease,color 1.2s ease}
 .sky-body{position:absolute;top:calc(env(safe-area-inset-top,0px) + 150px);left:50%;transform:translateX(-50%);z-index:1;text-align:center;width:126px;pointer-events:none}
-.sky-body svg{width:120px;height:120px;display:block;margin:0 auto;filter:drop-shadow(0 0 16px rgba(231,211,162,.55)) drop-shadow(0 0 38px rgba(231,211,162,.25))}
+.sky-body svg{width:124px;height:124px;display:block;margin:0 auto;filter:drop-shadow(0 0 18px rgba(255,217,94,.75)) drop-shadow(0 0 44px rgba(255,190,70,.45))}
 .hero-date,.arch{text-shadow:0 1px 10px rgba(6,12,26,.55),0 0 2px rgba(6,12,26,.6)}
 .arch{background:radial-gradient(ellipse at 50% 32%,rgba(13,24,48,.66),rgba(13,24,48,.34) 58%,transparent 80%)}
-.sun-rays{transform-origin:50px 50px;animation:sunspin 60s linear infinite}
-@keyframes sunspin{to{transform:rotate(360deg)}}
+.sun-glow{transform-origin:50px 50px;animation:sunbreathe 5s ease-in-out infinite alternate}
+.sun-core{transform-origin:50px 50px;animation:sunbreathe 5s ease-in-out infinite alternate}
+@keyframes sunbreathe{from{transform:scale(.985);opacity:.92}to{transform:scale(1.03);opacity:1}}
 .hero.day{background:linear-gradient(180deg,#5E9BD8,#9CC8EE 55%,#F2DFB4);color:#16294D}
 .hero.day .stars{opacity:0}
 .hero.day .greg{color:#33507E}
@@ -81,6 +82,9 @@ select.pill option{color:#111D34}
 .hero.dawn{background:linear-gradient(180deg,#2A3E66,#7E6A8E 55%,#E8A56B);color:#FFF6E2}
 .hero.dusk{background:linear-gradient(180deg,#1B2C4D,#6E4E6E 55%,#D97E4A);color:#FFF1DC}
 .hero.dawn .stars,.hero.dusk .stars{opacity:.35}
+.hero.dawn .arch,.hero.dusk .arch{background:radial-gradient(ellipse at 50% 32%,rgba(255,214,140,.38),rgba(255,190,110,.16) 58%,transparent 80%)}
+.hero.day .sky-body,.hero.dawn .sky-body,.hero.dusk .sky-body{top:calc(env(safe-area-inset-top,0px) + 124px)}
+.hero.dawn .arch .lbl,.hero.dusk .arch .lbl{color:#FFE9A8;text-shadow:0 1px 8px rgba(90,50,0,.85)}
 .stars{transition:opacity 1.2s ease}
 .skyline{display:block;width:calc(100% + 44px);margin:6px -22px 0;position:relative;z-index:1}
 /* CARDS */
@@ -777,14 +781,47 @@ function moonSVG(m){
     "<g clip-path='url(#moonLit)'><circle cx='38' cy='38' r='6' fill='rgba(190,175,135,.35)'/><circle cx='60' cy='62' r='8' fill='rgba(190,175,135,.28)'/><circle cx='58' cy='34' r='4' fill='rgba(190,175,135,.3)'/><circle cx='34' cy='62' r='4.5' fill='rgba(190,175,135,.3)'/><circle cx='68' cy='46' r='3.5' fill='rgba(190,175,135,.32)'/></g></svg>";
 }
 function sunSVG(){
-  var rays="";
-  for(var i=0;i<12;i++){var a=i*30*Math.PI/180;
-    rays+="<line x1='"+(50+34*Math.cos(a)).toFixed(1)+"' y1='"+(50+34*Math.sin(a)).toFixed(1)+
-          "' x2='"+(50+44*Math.cos(a)).toFixed(1)+"' y2='"+(50+44*Math.sin(a)).toFixed(1)+
-          "' stroke='#F5B942' stroke-width='4' stroke-linecap='round'/>";}
-  return "<svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='47' fill='rgba(255,217,94,.20)'/><circle cx='50' cy='50' r='38' fill='rgba(255,217,94,.22)'/><g class='sun-rays'>"+rays+"</g>"+
-    "<circle cx='50' cy='50' r='27' fill='#FFD95E' stroke='#F5B942' stroke-width='3'/>"+
-    "<circle cx='50' cy='50' r='20' fill='#FFE89A'/></svg>";
+  /* Realistic soft sun like the Otkids castle-map art: a warm glowing
+     yellow disc with a diffused halo — no hard stick rays, no face. */
+  return "<svg viewBox='0 0 100 100' role='img' aria-label='שמש'>"+
+    "<defs>"+
+    "<radialGradient id='sunHalo' cx='50%' cy='50%' r='50%'>"+
+      "<stop offset='0%' stop-color='#FFF7C8' stop-opacity='.95'/>"+
+      "<stop offset='32%' stop-color='#FFE98A' stop-opacity='.65'/>"+
+      "<stop offset='58%' stop-color='#FFD95E' stop-opacity='.30'/>"+
+      "<stop offset='82%' stop-color='#FFC84D' stop-opacity='.10'/>"+
+      "<stop offset='100%' stop-color='#FFB93E' stop-opacity='0'/>"+
+    "</radialGradient>"+
+    "<radialGradient id='sunDisc' cx='42%' cy='38%' r='72%'>"+
+      "<stop offset='0%' stop-color='#FFFEF2'/>"+
+      "<stop offset='28%' stop-color='#FFF6B8'/>"+
+      "<stop offset='58%' stop-color='#FFE873'/>"+
+      "<stop offset='84%' stop-color='#FFD94D'/>"+
+      "<stop offset='100%' stop-color='#F7BE3A'/>"+
+    "</radialGradient>"+
+    "<radialGradient id='sunLimb' cx='50%' cy='50%' r='50%'>"+
+      "<stop offset='78%' stop-color='#FFDF6B' stop-opacity='0'/>"+
+      "<stop offset='94%' stop-color='#FFC93E' stop-opacity='.55'/>"+
+      "<stop offset='100%' stop-color='#F5A623' stop-opacity='.85'/>"+
+    "</radialGradient>"+
+    "<filter id='sunSoft' x='-40%' y='-40%' width='180%' height='180%'><feGaussianBlur stdDeviation='2.6'/></filter>"+
+    "<filter id='sunGrain'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7' result='n'/>"+
+      "<feColorMatrix in='n' type='matrix' values='0 0 0 0 1  0 0 0 0 .82  0 0 0 0 .35  0 0 0 .10 0'/>"+
+      "<feComposite operator='in' in2='SourceGraphic'/></filter>"+
+    "<clipPath id='sunClip'><circle cx='50' cy='50' r='31'/></clipPath>"+
+    "</defs>"+
+    "<circle class='sun-glow' cx='50' cy='50' r='49' fill='url(#sunHalo)'/>"+
+    "<circle cx='50' cy='50' r='38' fill='#FFE98A' opacity='.45' filter='url(#sunSoft)'/>"+
+    "<g class='sun-core'>"+
+      "<circle cx='50' cy='50' r='31' fill='url(#sunDisc)'/>"+
+      "<g clip-path='url(#sunClip)'>"+
+        "<circle cx='50' cy='50' r='31' fill='#FFE873' filter='url(#sunGrain)' opacity='.8'/>"+
+        "<ellipse cx='40' cy='38' rx='15' ry='11' fill='#FFFFFF' opacity='.55' filter='url(#sunSoft)'/>"+
+        "<circle cx='50' cy='50' r='31' fill='url(#sunLimb)'/>"+
+      "</g>"+
+    "</g>"+
+    "<circle cx='50' cy='50' r='31.5' fill='none' stroke='#FFD95E' stroke-opacity='.45' stroke-width='1'/>"+
+  "</svg>";
 }
 function renderSky(){
   var hero=$("hero"),body=$("skyBody"); if(!hero||!body)return;
