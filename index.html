@@ -572,7 +572,8 @@ function nextHoliday(from){
 function upcomingShabbat(now){
   var d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   var toFri=(5-d.getDay()+7)%7;
-  if(now.getDay()===6)toFri=6; /* saturday: next week (havdalah today handled in shabbat screen) */
+  /* saturday: stay on the current shabbat until havdalah, then move to next week */
+  if(now.getDay()===6)toFri=now<zById(zmanimFor(d),"tzeit").time?-1:6;
   var fri=addDays(d,toFri),sat=addDays(fri,1);
   var fz=zmanimFor(fri),sz=zmanimFor(sat);
   var candle=new Date(zById(fz,"sunset").time.getTime()-CITIES[state.city].candle*6e4);
