@@ -206,6 +206,35 @@ nav button.on{color:var(--gold);background:var(--goldsoft)}
 .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line)}
 .kv:last-child{border:none}
 ul.clean{margin:8px 0;padding-inline-start:20px;line-height:1.8}
+
+/* mitzvot guide (Stitch screens) */
+.guide-hero{background:linear-gradient(150deg,#16294D,#111D34 65%);color:#F7F1DF;border:1px solid rgba(231,211,162,.4);border-radius:26px;padding:22px;margin-top:16px;box-shadow:var(--shadow);text-align:center}
+.guide-hero h2{font-family:"Frank Ruhl Libre",serif;font-size:1.7rem;font-weight:900}
+.guide-hero p{color:#EDE4CB;line-height:1.7;margin:8px 0 0}
+.guide-card{background:linear-gradient(160deg,var(--soft),var(--card));border:1.5px solid var(--line);border-radius:24px;padding:20px 16px;text-align:center;box-shadow:var(--shadow);color:var(--ink);width:100%}
+.guide-card .gic{font-size:2.4rem;display:block}
+.guide-card b{font-size:1.18rem;display:block;margin-top:8px}
+.guide-card span{color:var(--muted);font-size:.9rem;line-height:1.6;display:block;margin-top:5px}
+.guide-card .gsteps{color:var(--gold);font-weight:800;margin-top:10px}
+.guide-illu{background:linear-gradient(180deg,#FBF3DF,#F3E7CB);border:1px solid var(--line);border-radius:24px;padding:14px;margin-top:14px;box-shadow:var(--shadow)}
+body.dark .guide-illu{background:linear-gradient(180deg,#1B2C4D,#16233C)}
+.guide-illu svg{width:100%;height:auto;display:block}
+.guide-prog{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:14px}
+.guide-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#E7D3A2);border-radius:99px;transition:width .35s}
+.guide-dots{display:flex;gap:7px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.guide-dots button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-weight:800;min-height:34px}
+.guide-dots button.on{background:var(--night);color:var(--gold2);border-color:var(--night)}
+body.dark .guide-dots button.on{background:var(--gold);color:var(--night)}
+.guide-dots button.done{border-color:var(--gold);color:var(--gold)}
+.bracha-box{background:var(--goldsoft);border:1px solid var(--gold);border-radius:18px;padding:15px;margin-top:14px}
+.bracha-box .bl{color:var(--gold);font-weight:800;font-size:.85rem}
+.bracha-box p{font-family:"Frank Ruhl Libre",serif;font-size:1.28rem;line-height:1.9;margin:6px 0 0}
+.guide-nav{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:16px}
+.wrap-band{opacity:0;animation:bandin .45s ease forwards}
+@keyframes bandin{from{opacity:0}to{opacity:1}}
+details.guide-det{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:12px;box-shadow:var(--shadow)}
+details.guide-det summary{font-weight:800;cursor:pointer}
+details.guide-det div{line-height:1.8;color:var(--muted);margin-top:8px}
 .footer-note{text-align:center;color:var(--muted);font-size:.82rem;line-height:1.7;margin:26px 8px 0}
 </style>
 <link rel="manifest" href="manifest.json">
@@ -269,6 +298,7 @@ ul.clean{margin:8px 0;padding-inline-start:20px;line-height:1.8}
     <button class="shortcut" data-go="calendar"><span class="ic">🗓️</span>לוח שנה</button>
     <button class="shortcut" data-go="holidays"><span class="ic">🕎</span>חגים</button>
     <button class="shortcut" data-go="parasha"><span class="ic">📖</span>פרשת השבוע</button>
+    <button class="shortcut" data-go="guide"><span class="ic">⬛</span>מדריך המצוות</button>
   </div>
   <p class="footer-note">הזמנים מחושבים אסטרונומית לעיר שנבחרה. לפני שבת וחג כדאי לוודא מול לוח בית הכנסת המקומי.</p>
 </section>
@@ -385,7 +415,7 @@ ul.clean{margin:8px 0;padding-inline-start:20px;line-height:1.8}
   <div class="grid2">
     <button class="shortcut" data-go="shabbat" style="padding:22px 8px"><span class="ic">🕯️</span>שבת</button>
     <button class="shortcut" data-go="holidays" style="padding:22px 8px"><span class="ic">🕎</span>חגים ומועדים</button>
-    <button class="shortcut" data-prayer="tefillin" style="padding:22px 8px"><span class="ic">⬛</span>תפילין</button>
+    <button class="shortcut" data-go="guide" style="padding:22px 8px"><span class="ic">⬛</span>מדריך המצוות</button>
     <button class="shortcut" data-go="parasha" style="padding:22px 8px"><span class="ic">📖</span>פרשה ולימוד</button>
     <button class="shortcut" data-go="settings" style="padding:22px 8px"><span class="ic">⚙️</span>הגדרות</button>
     <button class="shortcut" data-go="about" style="padding:22px 8px"><span class="ic">✨</span>מה יש כאן</button>
@@ -410,6 +440,7 @@ ul.clean{margin:8px 0;padding-inline-start:20px;line-height:1.8}
       <li><b>זמני היום:</b> לפי העיר שלך, בשיטת הגר״א או מגן אברהם.</li>
       <li><b>שבת:</b> הדלקת נרות, צאת שבת, פרשה ושאלה לשולחן.</li>
       <li><b>תפילין:</b> זמן ההנחה, סדר ההנחה והברכות, ותזכורת שמדלגת על שבת וחג.</li>
+      <li><b>מדריך המצוות:</b> הנחת תפילין ולבישת ציצית שלב אחר שלב, לפי מנהג ויד חזקה.</li>
       <li><b>סידור:</b> שחרית, מנחה וערבית לימי חול וברכת המזון, בנוסח אשכנז, ספרד או עדות המזרח.</li>
       <li><b>תהילים:</b> כל 150 הפרקים, והתהילים של היום.</li>
       <li><b>לוח עברי:</b> חגים, צומות ומועדים.</li>
@@ -453,6 +484,62 @@ ul.clean{margin:8px 0;padding-inline-start:20px;line-height:1.8}
     <p class="muted small" style="line-height:1.7;margin:12px 0 0">באייפון התראות עובדות רק אחרי התקנת האפליקציה למסך הבית. כשהאפליקציה פתוחה, התזכורות שהופעלו יקפצו בזמן.</p>
   </div>
   <p class="footer-note">זמן יהודי · חינם וללא פרסומות<br>הזמנים מחושבים אסטרונומית — למנהג המקומי בדקו מול בית הכנסת.</p>
+</section>
+
+
+<!-- ===== מדריך המצוות ===== -->
+<section class="screen" id="scr-guide">
+  <div class="page-head"><h1>מדריך המצוות</h1><p>לומדים להניח תפילין וללבוש ציצית — שלב אחר שלב, לפי המנהג שלך.</p></div>
+  <div class="guide-hero"><div style="font-size:2.2rem">🕯️</div><h2>לומדים להניח תפילין</h2>
+  <p>בחרו מנהג ויד חזקה, ואז את המדריך. בכל שלב יש איור, הסבר, ברכה מנוקדת ונקודת דיוק.</p></div>
+  <div class="card"><h2><span class="dot"></span>מנהג</h2>
+    <div class="chips" id="guideNusachChips">
+      <button class="chip" data-gnusach="ashkenaz">אשכנז</button>
+      <button class="chip" data-gnusach="sephard">ספרד / עדות המזרח</button>
+      <button class="chip" data-gnusach="ari">נוסח האר״י</button>
+    </div>
+    <h2 style="margin-top:18px"><span class="dot"></span>יד חזקה</h2>
+    <div class="chips" id="guideHandChips">
+      <button class="chip" data-ghand="right">ימני</button>
+      <button class="chip" data-ghand="left">שמאלי</button>
+    </div>
+    <p class="muted small" style="line-height:1.7;margin:12px 0 0" id="guideHandNote"></p>
+  </div>
+  <div class="grid2">
+    <button class="guide-card" data-guide="tefillin"><span class="gic">⬛</span><b>איך מניחים תפילין?</b><span>של יד, שבע כריכות, של ראש וכריכת האצבע</span><span class="gsteps">6 שלבים · בואו נתחיל ›</span></button>
+    <button class="guide-card" data-guide="tzitzit"><span class="gic">🤍</span><b>איך לובשים ציצית?</b><span>בדיקת החוטים, ברכה, עיטוף וסידור</span><span class="gsteps">5 שלבים · בואו נתחיל ›</span></button>
+  </div>
+  <details class="guide-det"><summary>הלכות בקצרה</summary><div>
+    תפילין מניחים ביום חול מהזמן ״משיכיר״ ועד השקיעה; בשבת וביום טוב אין מניחים, ובארץ ישראל נוהגים שלא להניח גם בחול המועד.
+    ציצית לובשים ביום; טלית גדולה בעיקר בתפילת שחרית, וטלית קטן נהוג ללבוש כל היום.
+    המדריך הוא לימודי — למנהג המשפחה או לשאלה הלכתית פנו לרב.
+  </div></details>
+  <details class="guide-det"><summary>מראה מקומות</summary><div>
+    ציצית: במדבר ט״ו, ל״ח–מ׳; שולחן ערוך אורח חיים סימנים ח׳–כ״ד.
+    תפילין: דברים ו׳, ח׳ וי״א, י״ח; שולחן ערוך אורח חיים סימנים כ״ה–מ״ה.
+  </div></details>
+</section>
+
+<!-- ===== שלב במדריך ===== -->
+<section class="screen" id="scr-guidestep">
+  <div class="page-head"><button class="link-btn" data-go="guide" style="padding-inline:0">‹ מדריך המצוות</button>
+  <h1 id="guideTitle">—</h1><p id="guideStepLbl">—</p></div>
+  <div class="guide-prog"><i id="guideProgBar"></i></div>
+  <div class="guide-dots" id="guideDots"></div>
+  <div class="guide-illu" id="guideIllu"></div>
+  <div class="card">
+    <h2><span class="dot"></span><span id="guideStepTitle">—</span></h2>
+    <p style="line-height:1.85;margin:10px 0 0" id="guideStepText"></p>
+    <div class="bracha-box" id="guideBracha" style="display:none"><div class="bl">ברכה</div><p id="guideBrachaText"></p></div>
+    <div class="note" id="guidePrecision"></div>
+    <p class="muted small" style="line-height:1.75;margin:12px 0 0" id="guideMistake"></p>
+  </div>
+  <div class="guide-nav">
+    <button class="btn ghost" id="guidePrev">הקודם</button>
+    <button class="btn goldbtn" id="guideNext">הבא ›</button>
+  </div>
+  <button class="btn ghost" id="guideSkip" style="margin-top:10px">דלג על שלב שכבר בוצע</button>
+  <details class="guide-det"><summary>הלכות ומראה מקומות</summary><div id="guideSources"></div></details>
 </section>
 
 </main>
@@ -499,11 +586,11 @@ var CITIES={
  kiryatgat:{name:"קריית גת",lat:31.610,lon:34.764,candle:18},
  ramla:{name:"רמלה",lat:31.929,lon:34.862,candle:18}
 };
-var state={city:"dimona",method:"gra",nusach:"ספרד",font:1.28,dark:false,favs:{},bookmark:{},rem:{candle:true,shema:true,holiday:false,tefillin:true},calOffset:0};
+var state={city:"dimona",method:"gra",nusach:"ספרד",font:1.28,dark:false,favs:{},bookmark:{},rem:{candle:true,shema:true,holiday:false,tefillin:true},calOffset:0,guideNusach:"sephard",guideHand:"right"};
 var SETTINGS_KEY="zman-yehudi-settings";
 var NUSACH={"ספרד":"sefard","אשכנז":"ashkenaz","עדות המזרח":"edot"};
 var SIDDUR={};
-function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({city:state.city,method:state.method,nusach:state.nusach,font:state.font,dark:!!state.dark,favs:state.favs,bookmark:state.bookmark,rem:state.rem}))}catch(e){}}
+function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({city:state.city,method:state.method,nusach:state.nusach,font:state.font,dark:!!state.dark,favs:state.favs,bookmark:state.bookmark,rem:state.rem,guideNusach:state.guideNusach,guideHand:state.guideHand}))}catch(e){}}
 (function loadSettings(){try{var s=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"null");if(!s)return;
   if(s.city&&CITIES[s.city])state.city=s.city;
   if(s.method==="gra"||s.method==="mga")state.method=s.method;
@@ -513,6 +600,9 @@ function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({ci
   if(s.favs&&typeof s.favs==="object")state.favs=s.favs;
   if(s.bookmark&&typeof s.bookmark==="object")state.bookmark=s.bookmark;
   if(s.rem&&typeof s.rem==="object")Object.keys(state.rem).forEach(function(k){if(typeof s.rem[k]==="boolean")state.rem[k]=s.rem[k]});
+  if(["ashkenaz","sephard","ari"].indexOf(s.guideNusach)>-1)state.guideNusach=s.guideNusach;
+  else if(state.nusach==="אשכנז")state.guideNusach="ashkenaz";
+  if(s.guideHand==="right"||s.guideHand==="left")state.guideHand=s.guideHand;
 }catch(e){}})();
 if(state.dark)document.body.classList.add("dark");
 var DAYS=["יום ראשון","יום שני","יום שלישי","יום רביעי","יום חמישי","יום שישי","שבת"];
@@ -1231,14 +1321,15 @@ function renderTefillin(){
   var html="<div class='small' style='color:#CDBE93;font-weight:700'>⬛ זמן הנחת תפילין · משיכיר · "+CITIES[state.city].name+"</div>"+
    "<div class='big'>"+fmt(mish)+"</div>"+
    "<p style='margin:6px 0 0;line-height:1.7;color:#EDE4CB'>"+(note?note:(now<mish?"עוד "+dur(mish-now)+" עד תחילת זמן ההנחה.":"זמן ההנחה החל — אפשר להניח טלית ותפילין עד השקיעה ("+fmt(zById(z,"sunset").time)+"). מחר משיכיר ב־"+fmt(tomorrow)+"."))+"</p>"+
-   "<button class='btn goldbtn' data-prayer='tefillin'>סדר הנחת תפילין והברכות</button>";
+   "<button class='btn goldbtn' data-prayer='tefillin'>סדר הנחת תפילין והברכות</button>"+
+   "<button class='btn ghost' data-go='guide' style='margin-top:10px;color:#F0E2BC;border-color:rgba(231,211,162,.5)'>מדריך המצוות — תפילין וציצית שלב אחר שלב</button>";
   $("homeTefillin").innerHTML=html; $("zmanimTefillin").innerHTML=html;
-  bindPrayers($("homeTefillin")); bindPrayers($("zmanimTefillin"));
+  bindPrayers($("homeTefillin")); bindPrayers($("zmanimTefillin")); bindGo($("homeTefillin")); bindGo($("zmanimTefillin"));
 }
 function renderAll(){renderHome();renderZmanim();renderShabbat();renderCalendar();renderPrayers();renderHolidays();renderParasha();renderTefillin()}
 
 /* ---------- navigation & binding ---------- */
-var NAVMAP={home:"home",zmanim:"zmanim",prayers:"prayers",calendar:"calendar",more:"more",shabbat:"more",holidays:"more",parasha:"more",settings:"more",about:"more"};
+var NAVMAP={home:"home",zmanim:"zmanim",prayers:"prayers",calendar:"calendar",more:"more",shabbat:"more",holidays:"more",parasha:"more",settings:"more",about:"more",guide:"more",guidestep:"more"};
 function go(name){
   document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active")});
   $("scr-"+name).classList.add("active");
@@ -1363,6 +1454,135 @@ var gb2=$("geoBtn2"); if(gb2)gb2.onclick=useMyLocation;
 
 /* stars */
 (function(){var h="";for(var i=0;i<42;i++){h+="<i style='top:"+(Math.random()*46)+"%;right:"+(Math.random()*100)+"%;animation-delay:"+(Math.random()*3)+"s'></i>"}$("stars").innerHTML=h})();
+
+
+/* ---------- mitzvot guide (Stitch screens) ---------- */
+var guideKind="tefillin",guideStep=0,guideDone={},wrapTimer=null;
+function guideArm(){return state.guideHand==="right"?"שמאל":"ימין"}
+function guideNusachName(){return {ashkenaz:"אשכנז",sephard:"ספרד / עדות המזרח",ari:"נוסח האר״י"}[state.guideNusach]}
+function guideSVG(kind){
+ var skin="<defs><linearGradient id='sk' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#F2C49B'/><stop offset='1' stop-color='#D99A68'/></linearGradient>"+
+ "<linearGradient id='cl' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#FFFDF4'/><stop offset='1' stop-color='#EDE3C8'/></linearGradient></defs>";
+ var flip=state.guideHand==="left"?" transform='translate(360,0) scale(-1,1)'":"";
+ function arm(bands,box){
+  var b="";for(var i=0;i<bands;i++){var x=118+i*27,slope=state.guideNusach==="ashkenaz"?-16:16;
+   b+="<path class='wrap-band' style='animation-delay:"+(i*0.55)+"s' d='M"+x+" 62 L"+(x+13)+" 62 L"+(x+13+slope)+" 138 L"+(x+slope)+" 138 Z' fill='#151515'/>"}
+  return "<svg viewBox='0 0 360 210' role='img' aria-label='זרוע עם תפילין'>"+skin+"<g"+flip+">"+
+   "<path d='M18 58 Q120 38 250 58 L338 78 Q352 100 338 122 L250 142 Q120 162 18 142 Q2 100 18 58Z' fill='url(#sk)'/>"+
+   "<path d='M18 58 Q70 48 104 54 L104 146 Q60 150 18 142 Q2 100 18 58Z' fill='#FFFDF4'/>"+b+
+   (box?"<rect x='52' y='52' width='58' height='58' rx='7' fill='#111'/><rect x='63' y='63' width='36' height='36' rx='4' fill='none' stroke='#3A3A3A' stroke-width='3'/><path d='M110 82 L150 92' stroke='#111' stroke-width='13'/>":"")+
+   "<circle cx='81' cy='81' r='44' fill='none' stroke='#C9A45C' stroke-width='3' stroke-dasharray='7 7'/></g></svg>"}
+ function tallit(mode){
+  var strings="";[70,290].forEach(function(x){for(var i=0;i<4;i++)strings+="<path d='M"+(x+i*7)+" 158 q3 22 -2 38' stroke='#E7DCC0' stroke-width='4' fill='none'/>"});
+  if(mode==="check")return "<svg viewBox='0 0 360 210'>"+skin+"<path d='M70 30 L290 30 L290 150 L70 150Z' fill='url(#cl)' stroke='#D8CBA6'/><path d='M70 52 H290 M70 66 H290' stroke='#222' stroke-width='7'/>"+
+   [86,120,240,274].map(function(x){return "<g stroke='#E7DCC0' stroke-width='5'><path d='M"+x+" 150 v42'/></g><circle cx='"+x+"' cy='158' r='6' fill='#C9A45C'/>"}).join("")+
+   "<circle cx='180' cy='92' r='42' fill='none' stroke='#C9A45C' stroke-width='4'/><path d='M210 124 L248 162' stroke='#C9A45C' stroke-width='9' stroke-linecap='round'/></svg>";
+  return "<svg viewBox='0 0 360 210'>"+skin+
+   "<circle cx='180' cy='52' r='30' fill='url(#sk)'/><path d='M150 44 a30 30 0 0 1 60 0 l0 -8 a30 22 0 0 0 -60 0Z' fill='#3A2A20'/>"+
+   (mode==="wrap"?"<path d='M92 96 Q180 6 268 96 L286 196 L74 196Z' fill='url(#cl)' opacity='.94' stroke='#D8CBA6'/><path d='M104 120 Q180 52 256 120' stroke='#222' stroke-width='7' fill='none'/>":
+   "<path d='M104 84 L256 84 L292 198 L68 198Z' fill='url(#cl)' stroke='#D8CBA6'/><path d='M118 84 L96 198 M242 84 L264 198' stroke='#222' stroke-width='8'/>")+
+   strings+"</svg>"}
+ var head="<svg viewBox='0 0 360 210'>"+skin+"<circle cx='180' cy='96' r='64' fill='url(#sk)'/><path d='M116 88 a64 64 0 0 1 128 0 l0 -20 a64 50 0 0 0 -128 0Z' fill='#3A2A20'/>"+
+  "<rect x='152' y='22' width='56' height='52' rx='7' fill='#111'/><path d='M166 34 h28 M180 34 v26 M166 60 h28' stroke='#444' stroke-width='4'/>"+
+  "<path d='M152 58 L112 196 M208 58 L248 196' stroke='#111' stroke-width='13'/><path d='M180 8 v14' stroke='#C9A45C' stroke-width='4' stroke-dasharray='5 5'/>"+
+  "<circle cx='158' cy='104' r='5' fill='#222'/><circle cx='202' cy='104' r='5' fill='#222'/><path d='M164 140 Q180 150 196 140' stroke='#8A5A3A' stroke-width='4' fill='none'/></svg>";
+ var hand="<svg viewBox='0 0 360 210'>"+skin+"<g"+flip+"><path d='M118 198 L126 104 Q128 78 146 78 L146 34 Q146 20 158 20 Q170 20 170 34 L170 74 L178 26 Q180 12 192 12 Q204 12 204 26 L204 74 L212 34 Q214 20 226 22 Q237 24 235 38 L228 82 L252 58 Q264 48 272 58 Q279 67 268 80 L238 112 Q244 160 232 198Z' fill='url(#sk)'/>"+
+  [0,1,2].map(function(i){return "<rect x='176' y='"+(42+i*17)+"' width='32' height='11' rx='5' fill='#111'/>"}).join("")+
+  "<path d='M126 150 Q180 128 234 150 L230 172 Q180 152 130 172Z' fill='#111'/>"+
+  "<text x='180' y='124' text-anchor='middle' font-size='34' font-weight='900' fill='#111'>"+(state.guideNusach==="ashkenaz"?"ש":"ד")+"</text></g></svg>";
+ var prep="<svg viewBox='0 0 360 210'>"+skin+
+  "<rect x='62' y='58' width='82' height='82' rx='9' fill='#111'/><text x='103' y='164' text-anchor='middle' font-size='19' font-weight='800' fill='#8A6414'>של יד</text>"+
+  "<rect x='216' y='58' width='82' height='82' rx='9' fill='#111'/><path d='M238 78 h38 M257 78 v38 M238 116 h38' stroke='#555' stroke-width='5'/><text x='257' y='164' text-anchor='middle' font-size='19' font-weight='800' fill='#8A6414'>של ראש</text>"+
+  "<path d='M84 140 q20 34 58 22 M238 140 q-16 34 -58 22' stroke='#111' stroke-width='10' fill='none'/></svg>";
+ if(kind==="prep")return prep;
+ if(kind==="arm")return arm(0,true);
+ if(kind==="wraps")return arm(7,true);
+ if(kind==="head")return head;
+ if(kind==="finger")return hand;
+ if(kind==="final")return head;
+ if(kind.indexOf("tz-")===0)return tallit(kind.slice(3));
+ return prep;
+}
+function guideSteps(){
+ var ash=state.guideNusach==="ashkenaz",ari=state.guideNusach==="ari";
+ var armSide=guideArm();
+ if(guideKind==="tzitzit")return [
+  {t:"בודקים את החוטים",k:"tz-check",x:"לפני הלבישה בודקים את ארבע הכנפות: החוטים שלמים, הקשרים והכריכות במקומם, ואין חוט קרוע או חסר.",
+   p:"נקודת דיוק: אם חוט נקרע או קשר נפתח — לא לובשים עד שמתקנים או שואלים.",m:"טעות נפוצה: ללבוש בלי לבדוק, ולגלות חוט קרוע באמצע התפילה."},
+  {t:"מחזיקים ומברכים",k:"tz-hold",x:"מחזיקים את הטלית כשהיא פתוחה, בודקים מה הצד העליון (עטרה), ומברכים לפני העיטוף. בטלית קטן מברכים ״על מצות ציצית״.",
+   b:"בָּרוּךְ אַתָּה ה׳ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְו‍ֹתָיו וְצִוָּנוּ לְהִתְעַטֵּף בַּצִּיצִית.",
+   p:"נקודת דיוק: הברכה לפני העיטוף, לא אחריו.",m:"טעות נפוצה: לברך אחרי שהטלית כבר על הכתפיים."},
+  {t:"מתעטפים מעל הראש",k:"tz-wrap",x:"מעלים את הטלית מעל הראש ומכסים בה את הראש והגוף לרגע, כדרך עיטוף, ואז מורידים אותה לכתפיים.",
+   p:"נקודת דיוק: עיטוף ממש — לא רק הנחה על הכתפיים.",m:"טעות נפוצה: להניח ישר על הכתפיים בלי עיטוף."},
+  {t:"מסדרים על הכתפיים",k:"tz-shoulders",x:"מסדרים את הטלית על הכתפיים: שתי ציציות מלפנים ושתיים מאחור, העטרה למעלה, והחוטים תלויים וגלויים.",
+   p:"נקודת דיוק: הציציות לא מוסתרות בתוך הבגדים.",m:"טעות נפוצה: ציצית אחת מקופלת מתחת לטלית."},
+  {t:"מוכנים לתפילה",k:"tz-shoulders",x:"הטלית מסודרת. הציצית מזכירה את כל המצוות — חוטי הציצית והקשרים עולים בגימטריה 613.",
+   p:"נקודת דיוק: בטלית קטן בודקים שהציציות בחוץ וגלויות.",m:"טעות נפוצה: לשכוח לבדוק שוב אחרי שהטלית החליקה."}
+ ];
+ return [
+  {t:"הכנה — מבחינים בין של יד לשל ראש",k:"prep",x:"מניחים ביום חול מהזמן ״משיכיר״ ועד השקיעה. של יד הוא הבית בלי האות שי״ן בחוץ, ושל ראש עם שי״ן משני הצדדים. מוציאים קודם את של יד.",
+   p:"נקודת דיוק: בשבת וביום טוב אין מניחים; בארץ ישראל גם בחול המועד נוהגים שלא להניח.",m:"טעות נפוצה: להוציא את של ראש ראשון ולעבור עליו."},
+  {t:"של יד על הקיבורת",k:"arm",x:"מניחים את בית של יד על שריר הזרוע (הקיבורת) של יד "+armSide+" — היד החלשה — כשהבית פונה כלפי הלב. מברכים ומהדקים את הרצועה סביב הזרוע."+(ari?" בנוסח האר״י נוהגים לומר לפני כן ״לשם יחוד״.":""),
+   b:"בָּרוּךְ אַתָּה ה׳ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְו‍ֹתָיו וְצִוָּנוּ לְהָנִיחַ תְּפִלִּין.",
+   p:"נקודת דיוק: הבית על השריר שבין הכתף למרפק, מול הלב — לא על המרפק ולא מתחתיו.",m:"טעות נפוצה: הבית נמוך מדי, על המרפק, או פונה החוצה."},
+  {t:"שבע כריכות על האמה",k:"wraps",x:"כורכים את הרצועה שבע פעמים סביב האמה, מהמרפק לכיוון כף היד, "+(ash?"בכיוון פנימה (מנהג אשכנז)":"בכיוון החוצה (מנהג ספרד)")+". ספרו יחד עם האנימציה: 1 עד 7. את שאר הרצועה משאירים לכריכת האצבע.",
+   p:"נקודת דיוק: שבע כריכות בדיוק, רצועה שטוחה ולא מסובבת — הצד השחור כלפי חוץ.",m:"טעות נפוצה: רצועה מתהפכת באמצע, או שש/שמונה כריכות."},
+  {t:"של ראש במרכז",k:"head",x:"מניחים את בית של ראש במרכז המצח, מעל קו צמיחת השיער, כשהקשר מאחור מעל העורף והרצועות יורדות מלפנים משני הצדדים."+(ash?" במנהג אשכנז מברכים גם על של ראש.":" במנהג ספרד והאר״י לא מברכים ברכה שנייה."),
+   b:ash?"בָּרוּךְ אַתָּה ה׳ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְו‍ֹתָיו וְצִוָּנוּ עַל מִצְוַת תְּפִלִּין. בָּרוּךְ שֵׁם כְּבוֹד מַלְכוּתוֹ לְעוֹלָם וָעֶד.":null,
+   p:"נקודת דיוק: הבית במרכז ומעל קו השיער — לא על המצח הנמוך ולא בצד.",m:"טעות נפוצה: בית של ראש נמוך, על המצח, או לא במרכז."},
+  {t:"כורכים על האצבע — וארשתיך",k:"finger",x:"כורכים את שארית הרצועה שלוש פעמים סביב האצבע האמצעית של יד "+armSide+", ואז סביב כף היד בצורת "+(ash?"שי״ן":"דל״ת")+" על גב היד, ואומרים ״וארשתיך לי לעולם״.",
+   b:"וְאֵרַשְׂתִּיךְ לִי לְעוֹלָם, וְאֵרַשְׂתִּיךְ לִי בְּצֶדֶק וּבְמִשְׁפָּט וּבְחֶסֶד וּבְרַחֲמִים. וְאֵרַשְׂתִּיךְ לִי בֶּאֱמוּנָה, וְיָדַעַתְּ אֶת ה׳.",
+   p:"נקודת דיוק: שלוש כריכות על האצבע האמצעית דווקא.",m:"טעות נפוצה: לכרוך על אצבע אחרת או לדלג על השלב."},
+  {t:"בדיקה אחרונה וחליצה",k:"final",x:"בודקים: של יד מול הלב, שבע כריכות, של ראש במרכז מעל קו השיער, רצועות שטוחות. בסיום חולצים בסדר הפוך: קודם כריכת האצבע, אחר כך של ראש, ולבסוף של יד.",
+   p:"נקודת דיוק: לא מדברים בין של יד לשל ראש.",m:"טעות נפוצה: לדבר או להפסיק בין הנחת של יד לשל ראש."}
+ ];
+}
+function renderGuideHome(){
+ document.querySelectorAll("[data-gnusach]").forEach(function(b){b.classList.toggle("on",b.dataset.gnusach===state.guideNusach)});
+ document.querySelectorAll("[data-ghand]").forEach(function(b){b.classList.toggle("on",b.dataset.ghand===state.guideHand)});
+ $("guideHandNote").textContent="מנהג: "+guideNusachName()+" · יד חזקה: "+(state.guideHand==="right"?"ימני — תפילין של יד על יד שמאל":"שמאלי — תפילין של יד על יד ימין")+". הבחירה נשמרת במכשיר.";
+}
+function renderGuideStep(){
+ var steps=guideSteps(),st=steps[guideStep];
+ $("guideTitle").textContent=guideKind==="tefillin"?"מדריך הנחת תפילין":"מדריך לבישת ציצית";
+ $("guideStepLbl").textContent="שלב "+(guideStep+1)+" מתוך "+steps.length+" · "+guideNusachName()+" · יד חזקה "+(state.guideHand==="right"?"ימנית":"שמאלית");
+ $("guideProgBar").style.width=((guideStep+1)/steps.length*100)+"%";
+ $("guideDots").innerHTML=steps.map(function(x,i){
+  return "<button data-gstep='"+i+"' class='"+(i===guideStep?"on":guideDone[guideKind+i]?"done":"")+"' aria-label='שלב "+(i+1)+"'>"+(guideDone[guideKind+i]&&i!==guideStep?"✓":i+1)+"</button>"}).join("");
+ document.querySelectorAll("[data-gstep]").forEach(function(b){b.onclick=function(){guideStep=+b.dataset.gstep;renderGuideStep()}});
+ $("guideIllu").innerHTML=guideSVG(st.k)+(st.k==="wraps"?"<div style='text-align:center;font-weight:900;font-size:1.3rem;margin-top:6px'>כריכה <span id='wrapCount'>0</span> מתוך 7</div>":"");
+ if(wrapTimer)clearInterval(wrapTimer);
+ if(st.k==="wraps"){var n=0;wrapTimer=setInterval(function(){n++;var el=$("wrapCount");if(el)el.textContent=Math.min(n,7);if(n>=7)clearInterval(wrapTimer)},550)}
+ $("guideStepTitle").textContent=st.t;
+ $("guideStepText").textContent=st.x;
+ $("guideBracha").style.display=st.b?"block":"none";
+ if(st.b)$("guideBrachaText").textContent=st.b;
+ $("guidePrecision").textContent="🎯 "+st.p;
+ $("guideMistake").textContent="⚠️ "+st.m;
+ $("guideSources").textContent=guideKind==="tefillin"
+  ?"דברים ו׳, ח׳; שולחן ערוך אורח חיים סימנים כ״ה–מ״ה. מנהג: "+guideNusachName()+". המדריך לימודי — למנהג המשפחה פנו לרב."
+  :"במדבר ט״ו, ל״ח–מ׳; שולחן ערוך אורח חיים סימנים ח׳–כ״ד. מנהג: "+guideNusachName()+". המדריך לימודי — למנהג המשפחה פנו לרב.";
+ $("guidePrev").disabled=guideStep===0;
+ $("guidePrev").style.opacity=guideStep===0?.45:1;
+ $("guideNext").textContent=guideStep===steps.length-1?"סיימתי ✓":"הבא ›";
+ $("guideSkip").style.display=guideStep===steps.length-1?"none":"block";
+}
+function openGuide(kind){guideKind=kind;guideStep=0;renderGuideStep();go("guidestep")}
+document.querySelectorAll("[data-gnusach]").forEach(function(b){b.onclick=function(){
+ state.guideNusach=b.dataset.gnusach;
+ if(b.dataset.gnusach==="ashkenaz")state.nusach="אשכנז";
+ if(b.dataset.gnusach==="sephard")state.nusach="ספרד";
+ saveSettings();$("nusachSel").value=state.nusach;renderGuideHome();renderPrayers();toast("המנהג שונה ל"+guideNusachName())}});
+document.querySelectorAll("[data-ghand]").forEach(function(b){b.onclick=function(){
+ state.guideHand=b.dataset.ghand;saveSettings();renderGuideHome();
+ toast(state.guideHand==="right"?"ימני — של יד על יד שמאל":"שמאלי — של יד על יד ימין")}});
+document.querySelectorAll("[data-guide]").forEach(function(b){b.onclick=function(){openGuide(b.dataset.guide)}});
+$("guidePrev").onclick=function(){if(guideStep>0){guideStep--;renderGuideStep()}};
+$("guideNext").onclick=function(){var steps=guideSteps();guideDone[guideKind+guideStep]=1;
+ if(guideStep<steps.length-1){guideStep++;renderGuideStep()}else{toast("כל הכבוד! סיימתם את המדריך 🙏");go("guide")}};
+$("guideSkip").onclick=function(){var steps=guideSteps();guideDone[guideKind+guideStep]=1;
+ if(guideStep<steps.length-1){guideStep++;renderGuideStep()}};
+renderGuideHome();
 
 syncFontLbl();
 renderAll();
