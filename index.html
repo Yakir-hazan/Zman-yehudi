@@ -545,9 +545,15 @@ var HOLIDAYS={
  "18 Iyar":"ל״ג בעומר","28 Iyar":"יום ירושלים","5 Iyar":"יום העצמאות","6 Sivan":"שבועות",
  "17 Tammuz":"צום י״ז בתמוז","9 Av":"תשעה באב","15 Av":"ט״ו באב","4 Iyar":"יום הזיכרון","27 Nisan":"יום השואה"
 };
+function cholHamoed(h){
+  if(h.month==="Tishri"&&h.day>=16&&h.day<=21)return "סוכות";
+  if(h.month==="Nisan"&&h.day>=16&&h.day<=20)return "פסח";
+  return null;
+}
 function eventsFor(d){
   var h=hebParts(d),ev=[],key=h.day+" "+h.month;
   if(HOLIDAYS[key])ev.push(HOLIDAYS[key]);
+  var chm=cholHamoed(h); if(chm)ev.push("חול המועד "+chm);
   if(h.month==="Kislev"&&h.day>25)ev.push("חנוכה");
   if(h.month==="Tevet"&&(h.day===1||h.day===2||h.day===3))ev.push("חנוכה");
   if(h.day===1)ev.push("ראש חודש");
@@ -922,7 +928,7 @@ function renderCalendar(){
     var p=b.dataset.day.split("-");openDay(new Date(+p[0],+p[1],+p[2]));};});
   /* upcoming */
   var rows="",count=0;
-  for(var i=0;i<120&&count<6;i++){var dd=addDays(now,i),e2=eventsFor(dd).filter(function(e){return e!=="שבת"&&e.indexOf("ספירת")!==0});
+  for(var i=0;i<120&&count<6;i++){var dd=addDays(now,i),e2=eventsFor(dd).filter(function(e){return e!=="שבת"&&e.indexOf("ספירת")!==0&&e.indexOf("חול המועד")!==0});
     if(e2.length){rows+="<div class='zrow'><div class='zn'><span class='ic'>★</span><div>"+esc(e2.join(" · "))+"<div class='small muted' style='font-weight:400'>"+hebDate(dd)+" · "+gregDate(dd)+"</div></div></div><div class='small muted'>"+(i===0?"היום":i===1?"מחר":"בעוד "+i+" ימים")+"</div></div>";count++;}}
   $("upcomingList").innerHTML=rows||"<p class='muted'>אין מועדים קרובים.</p>";
 }
@@ -1011,11 +1017,19 @@ function renderParasha(){
    "<button class='btn' data-prayer='tehillim' style='margin-top:14px'>קריאת תהילים עכשיו</button>";
   bindPrayers($("parashaBody"));
 }
+/* why tefillin are not worn on this date (Israel), or null on a regular weekday */
+function tefillinBlock(d){
+  if(d.getDay()===6)return "shabbat";
+  var h=hebParts(d),k=h.day+" "+h.month;
+  if(["1 Tishri","2 Tishri","10 Tishri","15 Tishri","22 Tishri","15 Nisan","21 Nisan","6 Sivan"].indexOf(k)>-1)return "yomtov";
+  if(cholHamoed(h))return "cholhamoed";
+  return null;
+}
 function tefillinNote(now){
-  var ev=eventsFor(now),s=ev.join(" ");
-  if(now.getDay()===6)return "היום שבת — אין מניחים תפילין. שבת שלום 🕯️";
-  if(/ראש השנה|יום הכיפורים|סוכות|שמחת תורה|פסח|שבועות/.test(s)&&!/חול המועד/.test(s))return "היום יום טוב — אין מניחים תפילין.";
-  if(/חול המועד/.test(s))return "חול המועד — מנהגים שונים בהנחת תפילין; כל אחד לפי מנהגו.";
+  var b=tefillinBlock(now);
+  if(b==="shabbat")return "היום שבת — אין מניחים תפילין. שבת שלום 🕯️";
+  if(b==="yomtov")return "היום יום טוב — אין מניחים תפילין.";
+  if(b==="cholhamoed")return "חול המועד — בארץ ישראל נוהגים שלא להניח תפילין.";
   return null;
 }
 function renderTefillin(){
@@ -1102,7 +1116,7 @@ function downloadICS(){
   if(state.rem.candle)ev("הדלקת נרות · "+par.title,sh.candle,30);
   ev("צאת שבת · הבדלה",sh.havdalah,0);
   if(state.rem.shema){var z=zmanimFor(addDays(now,1));ev("סוף זמן קריאת שמע",zById(z,"shema").time,15);}
-  if(state.rem.tefillin){for(var i=1;i<=7;i++){var dd=addDays(now,i);if(dd.getDay()!==6)ev("הנחת תפילין · משיכיר",zById(zmanimFor(dd),"mish").time,0);}}
+  if(state.rem.tefillin){for(var i=1;i<=7;i++){var dd=addDays(now,i);if(!tefillinBlock(dd))ev("הנחת תפילין · משיכיר",zById(zmanimFor(dd),"mish").time,0);}}
   if(state.rem.holiday){var nh=nextHoliday(now);if(nh)ev(nh.name,addDays(nh.date,-1),0);}
   var ics="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Zman Yehudi//HE\r\n"+evs.join("\r\n")+"\r\nEND:VCALENDAR";
   var a=document.createElement("a");
@@ -1126,7 +1140,7 @@ function checkReminders(){
   if(!("Notification" in window)||Notification.permission!=="granted")return;
   var now=new Date(),z=zmanimFor(now),sh=upcomingShabbat(now),par=parashaFor(sh.sat);
   var items=[];
-  if(state.rem.tefillin&&now.getDay()!==6)items.push({k:"tef",t:zById(z,"mish").time,title:"⬛ זמן הנחת תפילין",body:"משיכיר ב"+CITIES[state.city].name+" — "+fmt(zById(z,"mish").time)});
+  if(state.rem.tefillin&&!tefillinBlock(now))items.push({k:"tef",t:zById(z,"mish").time,title:"⬛ זמן הנחת תפילין",body:"משיכיר ב"+CITIES[state.city].name+" — "+fmt(zById(z,"mish").time)});
   if(state.rem.shema)items.push({k:"shema",t:new Date(zById(z,"shema").time-15*6e4),title:"📜 סוף זמן קריאת שמע בעוד 15 דקות",body:"סוף זמן ק״ש "+fmt(zById(z,"shema").time)});
   if(state.rem.candle)items.push({k:"candle",t:new Date(sh.candle-30*6e4),title:"🕯️ הדלקת נרות בעוד 30 דקות",body:par.title+" · הדלקת נרות "+fmt(sh.candle)});
   items.forEach(function(it){
