@@ -406,6 +406,7 @@ ul.clean{margin:8px 0;padding-inline-start:20px;line-height:1.8}
       <li><b>שיתוף:</b> זמני שבת בוואטסאפ בלחיצה.</li>
     </ul>
   </div>
+  <button class="btn goldbtn" data-go="home" style="margin-top:16px">בואו נתחיל</button>
 </section>
 
 <!-- ===== הגדרות ===== -->
@@ -1340,6 +1341,11 @@ var gb2=$("geoBtn2"); if(gb2)gb2.onclick=useMyLocation;
 
 syncFontLbl();
 renderAll();
+/* first launch only: introduce the app (users with saved settings are not new) */
+try{if(!localStorage.getItem("zman-yehudi-seen-about")){
+  localStorage.setItem("zman-yehudi-seen-about","1");
+  if(!localStorage.getItem(SETTINGS_KEY))go("about");
+}}catch(e){}
 var renderedDay=new Date().toDateString();
 setInterval(function(){
   var now=new Date(),np=nextPrayer(now);
