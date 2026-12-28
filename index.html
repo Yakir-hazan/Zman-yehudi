@@ -9,7 +9,7 @@
 <title>זמן יהודי</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Rubik:wght@500;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --night:#111D34; --night2:#1B2C4D; --gold:#C9A45C; --gold2:#E7D3A2; --bg:#F7F4ED;
@@ -29,11 +29,11 @@ main{padding:0 18px calc(112px + max(env(safe-area-inset-bottom,0px),var(--botto
 .screen.active{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-h1,h2,h3{font-family:Rubik,Heebo,sans-serif;margin:0}
-.serif{font-family:"Frank Ruhl Libre",serif}
+h1,h2,h3{font-family:Heebo,system-ui,sans-serif;margin:0}
+.serif{font-family:Heebo,system-ui,sans-serif}
 .muted{color:var(--muted)} .wa-btn{background:#1FA855!important;color:#fff!important;border-color:#1FA855!important}
 .tef-card{background:linear-gradient(145deg,#16294D,#111D34);color:#F7F1DF;border:1px solid rgba(231,211,162,.4);border-radius:var(--radius);padding:18px;margin-top:16px;box-shadow:var(--shadow)}
-.tef-card .big{font-size:2rem;font-weight:800;font-family:Rubik;direction:ltr;text-align:right}
+.tef-card .big{font-size:2rem;font-weight:800;font-family:Heebo;direction:ltr;text-align:right}
 .tef-card .btn{margin-top:12px} .small{font-size:.85rem} .gold{color:var(--gold)}
 /* HERO */
 .hero{margin:0 -18px;padding:calc(env(safe-area-inset-top,0px) + 16px) 22px 0;background:linear-gradient(180deg,#0D1830,#16294D 70%,#1D3461);color:#F7F1DF;border-radius:0 0 34px 34px;position:relative;overflow:hidden}
@@ -46,12 +46,12 @@ select.pill{appearance:none;padding-inline-end:26px;background-image:url("data:i
 select.pill option{color:#111D34}
 .icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(231,211,162,.35);background:rgba(231,211,162,.12);color:#F0E2BC;font-size:1.05rem;display:grid;place-items:center}
 .hero-date{text-align:center;margin-top:20px;position:relative;z-index:2}
-.hero-date .heb{font-family:"Frank Ruhl Libre",serif;font-size:2.15rem;font-weight:900;line-height:1.15}
+.hero-date .heb{font-family:Heebo,system-ui,sans-serif;font-size:2.15rem;font-weight:900;line-height:1.15}
 .hero-date .greg{color:#C9D2E6;margin-top:4px;font-weight:500}
 .arch{margin:20px auto 0;max-width:340px;border:1px solid rgba(231,211,162,.45);border-bottom:none;border-radius:170px 170px 0 0;padding:26px 18px 14px;text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(231,211,162,.20),transparent 65%);position:relative;z-index:2}
 .arch .lbl{color:#E7D3A2;font-weight:700;letter-spacing:.04em;font-size:.9rem}
-.arch .next-name{font-family:"Frank Ruhl Libre",serif;font-size:2rem;font-weight:900;margin-top:2px}
-.arch .next-time{font-size:3.1rem;font-weight:800;font-family:Rubik;line-height:1.05;direction:ltr}
+.arch .next-name{font-family:Heebo,system-ui,sans-serif;font-size:2rem;font-weight:900;margin-top:2px}
+.arch .next-time{font-size:3.1rem;font-weight:800;font-family:Heebo;line-height:1.05;direction:ltr}
 .arch .count{color:#D8E0F0;font-weight:600}
 .arch .count b{color:#E7D3A2;font-variant-numeric:tabular-nums}
 .candles{display:flex;justify-content:center;gap:34px;margin-top:10px}
@@ -115,22 +115,22 @@ select.pill option{color:#111D34}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 .mini{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
-.mini .t{font-size:1.32rem;font-weight:800;font-family:Rubik;direction:ltr}
+.mini .t{font-size:1.32rem;font-weight:800;font-family:Heebo;direction:ltr}
 .mini .l{color:var(--muted);font-size:.82rem;font-weight:600;margin-top:2px}
 .mini.hot{border-color:var(--gold);background:linear-gradient(180deg,var(--goldsoft),var(--card))}
 .zrow{display:flex;justify-content:space-between;align-items:center;padding:13px 4px;border-bottom:1px solid var(--line);gap:10px}
 .zrow:last-child{border-bottom:none}
 .zrow .zn{font-weight:600;display:flex;gap:9px;align-items:center}
 .zrow .zn .ic{width:34px;height:34px;border-radius:11px;background:var(--goldsoft);display:grid;place-items:center;font-size:1rem;flex:none}
-.zrow .zt{font-family:Rubik;font-weight:800;font-size:1.12rem;direction:ltr;font-variant-numeric:tabular-nums}
+.zrow .zt{font-family:Heebo;font-weight:800;font-size:1.12rem;direction:ltr;font-variant-numeric:tabular-nums}
 .zrow.now{background:linear-gradient(90deg,transparent,var(--goldsoft),transparent);border-radius:14px;padding-inline:10px}
 .zrow .tag{background:var(--night);color:var(--gold2);font-size:.7rem;font-weight:700;border-radius:999px;padding:2px 9px}
 body.dark .zrow .tag{background:var(--gold);color:var(--night)}
 .shabbat-card{background:linear-gradient(150deg,#16294D,#111D34 60%);color:#F4EDD8;border:1px solid rgba(231,211,162,.4);border-radius:26px;padding:20px;margin-top:16px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
-.shabbat-card .big{font-family:"Frank Ruhl Libre",serif;font-size:1.7rem;font-weight:900}
+.shabbat-card .big{font-family:Heebo,system-ui,sans-serif;font-size:1.7rem;font-weight:900}
 .shabbat-times{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .shabbat-times div{background:rgba(231,211,162,.10);border:1px solid rgba(231,211,162,.25);border-radius:16px;padding:12px;text-align:center}
-.shabbat-times .t{font-size:1.5rem;font-weight:800;font-family:Rubik;direction:ltr}
+.shabbat-times .t{font-size:1.5rem;font-weight:800;font-family:Heebo;direction:ltr}
 .shabbat-times .l{color:#CDBE93;font-size:.82rem;font-weight:600}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--night);color:var(--gold2);border:none;border-radius:16px;padding:13px 20px;font-weight:700;font-size:1rem;width:100%}
 body.dark .btn{background:var(--gold);color:var(--night)}
@@ -149,7 +149,7 @@ body.dark .chip.on{background:var(--gold);color:var(--night);border-color:var(--
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}
 .cal-dow{text-align:center;font-size:.78rem;font-weight:700;color:var(--muted);padding:4px 0}
 .cal-cell{border:1px solid var(--line);background:var(--soft);border-radius:13px;min-height:56px;padding:5px 1px;text-align:center;color:var(--ink);position:relative;min-width:0;overflow:hidden}
-.cal-cell .hd{font-family:"Frank Ruhl Libre",serif;font-weight:900;font-size:1.02rem;line-height:1.1}
+.cal-cell .hd{font-family:Heebo,system-ui,sans-serif;font-weight:900;font-size:1.02rem;line-height:1.1}
 .cal-cell .gd{font-size:.68rem;color:var(--muted);direction:ltr}
 .cal-cell .mark{font-size:.6rem;font-weight:800;color:var(--gold);line-height:1.15;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cal-cell.today{border-color:var(--gold);background:var(--goldsoft);box-shadow:inset 0 0 0 1px var(--gold)}
@@ -167,7 +167,7 @@ body.dark .chip.on{background:var(--gold);color:var(--night);border-color:var(--
 .prow .fav{color:var(--gold);font-size:1.1rem}
 /* holidays */
 .hol{border-radius:24px;padding:20px;margin-top:14px;color:#FFF8E8;position:relative;overflow:hidden;box-shadow:var(--shadow);border:none;width:100%;text-align:right}
-.hol h3{font-family:"Frank Ruhl Libre",serif;font-size:1.55rem;font-weight:900}
+.hol h3{font-family:Heebo,system-ui,sans-serif;font-size:1.55rem;font-weight:900}
 .hol .hd-date{color:rgba(255,248,232,.85);font-weight:600;margin-top:3px}
 .hol .in-days{position:absolute;top:16px;inset-inline-end:16px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:700}
 .hol p{margin:10px 0 0;line-height:1.6;color:rgba(255,248,232,.93);font-size:.95rem}
@@ -194,10 +194,10 @@ nav button.on{color:var(--gold);background:var(--goldsoft)}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .sheet .grab{width:46px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 14px}
 .reader-head{display:flex;align-items:center;gap:8px;position:sticky;top:-20px;background:var(--bg);padding:14px 0 10px;z-index:2}
-.reader-head h2{font-family:"Frank Ruhl Libre",serif;font-size:1.32rem;font-weight:900;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-head h2{font-family:Heebo,system-ui,sans-serif;font-size:1.32rem;font-weight:900;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:.95rem;flex:none}
 .rbtn.on{color:var(--gold);border-color:var(--gold);background:var(--goldsoft)}
-.prayer-text{font-family:"Frank Ruhl Libre",serif;line-height:1.95;font-size:1.28rem}
+.prayer-text{font-family:Heebo,system-ui,sans-serif;line-height:1.95;font-size:1.28rem}
 .prayer-text p{margin:0 0 16px}
 .prayer-text .rubric{color:var(--gold);font-weight:700;font-size:.92em}
 .note{background:var(--goldsoft);border-radius:16px;padding:13px 15px;line-height:1.65;font-size:.92rem;margin-top:14px}
@@ -209,7 +209,7 @@ ul.clean{margin:8px 0;padding-inline-start:20px;line-height:1.8}
 
 /* mitzvot guide (Stitch screens) */
 .guide-hero{background:linear-gradient(150deg,#16294D,#111D34 65%);color:#F7F1DF;border:1px solid rgba(231,211,162,.4);border-radius:26px;padding:22px;margin-top:16px;box-shadow:var(--shadow);text-align:center}
-.guide-hero h2{font-family:"Frank Ruhl Libre",serif;font-size:1.7rem;font-weight:900}
+.guide-hero h2{font-family:Heebo,system-ui,sans-serif;font-size:1.7rem;font-weight:900}
 .guide-hero p{color:#EDE4CB;line-height:1.7;margin:8px 0 0}
 .guide-card{background:linear-gradient(160deg,var(--soft),var(--card));border:1.5px solid var(--line);border-radius:24px;padding:20px 16px;text-align:center;box-shadow:var(--shadow);color:var(--ink);width:100%}
 .guide-card .gic{font-size:2.4rem;display:block}
@@ -230,7 +230,7 @@ body.dark .guide-dots button.on{background:var(--gold);color:var(--night)}
 .guide-dots button.done{border-color:var(--gold);color:var(--gold)}
 .bracha-box{background:var(--goldsoft);border:1px solid var(--gold);border-radius:18px;padding:15px;margin-top:14px}
 .bracha-box .bl{color:var(--gold);font-weight:800;font-size:.85rem}
-.bracha-box p{font-family:"Frank Ruhl Libre",serif;font-size:1.28rem;line-height:1.9;margin:6px 0 0}
+.bracha-box p{font-family:Heebo,system-ui,sans-serif;font-size:1.28rem;line-height:1.9;margin:6px 0 0}
 .guide-nav{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:16px}
 details.guide-det{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:12px;box-shadow:var(--shadow)}
 details.guide-det summary{font-weight:800;cursor:pointer}
@@ -332,7 +332,7 @@ details.guide-det div{line-height:1.8;color:var(--muted);margin-top:8px}
   <div class="page-head"><h1>שבת שלום 🕯️</h1><p id="shabbatSub">—</p></div>
   <div class="shabbat-card" style="margin-top:18px">
     <div class="small" style="color:#CDBE93;font-weight:700" id="shabbatCountdownLbl">עד כניסת שבת</div>
-    <div class="big" id="shabbatCountdown" style="direction:ltr;text-align:right;font-family:Rubik">—</div>
+    <div class="big" id="shabbatCountdown" style="direction:ltr;text-align:right;font-family:Heebo">—</div>
     <div class="shabbat-times">
       <div><div class="t" id="shCandle">--:--</div><div class="l">הדלקת נרות</div></div>
       <div><div class="t" id="shSunset">--:--</div><div class="l">שקיעה · כניסת שבת</div></div>
